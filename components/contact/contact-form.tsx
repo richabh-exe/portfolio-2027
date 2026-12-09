@@ -114,7 +114,7 @@ export function ContactForm({
   );
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} onChange={onChange} noValidate className="flex flex-col gap-9">
+    <form method="post" ref={formRef} onSubmit={onSubmit} onChange={onChange} noValidate className="flex flex-col gap-9">
       <input type="text" name="company" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <p className="label text-ink-muted">All fields are required except the timeline.</p>
 

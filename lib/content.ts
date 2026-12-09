@@ -35,7 +35,7 @@ export type Sticker = {
 export const site = {
   legalName: "Rishabh Shukla",
   name: "Richabh",
-  url: "https://portfolio-2027-xi.vercel.app",
+  url: "https://richabh.com",
   email: "work@richabh.com",
   title: "Richabh: motion-first frontend developer",
   description:
