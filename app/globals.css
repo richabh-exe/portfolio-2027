@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   Design tokens
+   Paper + ink, a per-project accent system, and AA-safe text
+   variants. Contrast notes are against --color-paper (#f4efe6).
+   ────────────────────────────────────────────────────────────── */
+
+/* static: emit every colour variable, even ones no utility uses,
+   because accentVars() picks accents by name at runtime. */
+@theme static {
+  /* Start from an empty palette so only these colours exist. */
+  --color-*: initial;
+
+  --color-paper: #f4efe6;
+  --color-paper-deep: #ebe4d6;
+  --color-ink: #111111; /* 16.5:1 */
+  --color-ink-muted: #5c564c; /* 6.3:1, secondary text */
+  --color-line: #d9d0c0; /* hairlines, decorative only */
+  --color-white: #ffffff;
+
+  /* Accents: fills for tiles, chips and stickers. */
+  --color-red: #d80a0a; /* 4.6:1 as text, white on it 5.3:1 */
+  --color-orange: #ff7922; /* ink on it 7.2:1 */
+  --color-lilac: #a382ff; /* ink on it 6.5:1 */
+  --color-blue: #0098ff; /* ink on it 6.2:1 */
+  --color-green: #1a8243; /* white on it 4.9:1 */
+  --color-pink: #e5249e; /* ink on it 4.6:1 */
+
+  /* Pastel highlights: stickers and chips, always with ink text. */
+  --color-lime: #e2fc91;
+  --color-violet: #ba9eff;
+  --color-sky: #83cef6;
+
+  /* Text-safe variants: use these when an accent colours text on paper. */
+  --color-red-ink: #c00808; /* 5.6:1 */
+  --color-orange-ink: #a84300; /* 5.3:1 */
+  --color-lilac-ink: #5b3bd6; /* 6.0:1 */
+  --color-blue-ink: #0065b0; /* 5.3:1 */
+  --color-green-ink: #17733b; /* 5.2:1 */
+  --color-pink-ink: #b3127a; /* 5.6:1 */
+
+  /* Text that sits on top of each fill. */
+  --color-on-red: #ffffff;
+  --color-on-orange: #111111;
+  --color-on-lilac: #111111;
+  --color-on-blue: #111111;
+  --color-on-green: #ffffff;
+  --color-on-pink: #111111;
+  --color-on-lime: #111111;
+  --color-on-violet: #111111;
+  --color-on-sky: #111111;
+
+  /* The live accent. Project cards override these three with
+     accentVars() from lib/accents.ts; everything tinted reads them. */
+  --color-accent: var(--color-red);
+  --color-accent-ink: var(--color-red-ink);
+  --color-on-accent: var(--color-on-red);
+}
+
+@theme {
+  /* Type scale */
+  --text-display: clamp(5.25rem, 19vw, 21rem);
+  --text-display--line-height: 0.8;
+  --text-display--letter-spacing: -0.055em;
+  --text-display--font-weight: 700;
+
+  --text-thesis: clamp(2.25rem, 5vw, 5rem);
+  --text-thesis--line-height: 0.98;
+  --text-thesis--letter-spacing: -0.038em;
+  --text-thesis--font-weight: 600;
+
+  --text-section: clamp(2.5rem, 5.6vw, 5.25rem);
+  --text-section--line-height: 1.02;
+  --text-section--letter-spacing: -0.045em;
+  --text-section--font-weight: 600;
+
+  --text-lede: clamp(1.125rem, 1.35vw, 1.375rem);
+  --text-lede--line-height: 1.5;
+  --text-lede--letter-spacing: -0.012em;
+
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.08em;
+
+  --tracking-tightest: -0.065em;
+  --tracking-label: 0.08em;
+
+  /* Sticker shadows: a hard offset, no blur. */
+  --shadow-sticker: 3px 3px 0 0 var(--color-ink);
+  --shadow-sticker-lift: 5px 7px 0 0 var(--color-ink);
+
+  /* Motion */
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 38s) linear infinite;
+  --animate-sticker-in: sticker-in 420ms var(--ease-out-quint) both;
+  --animate-ping-soft: ping-soft 2.2s var(--ease-out-quint) infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes sticker-in {
+    from {
+      opacity: 0;
+      scale: 0.8;
+      translate: 0 12px;
+    }
+  }
+  @keyframes ping-soft {
+    0% {
+      scale: 1;
+      opacity: 0.55;
+    }
+    80%,
+    100% {
+      scale: 2.6;
+      opacity: 0;
+    }
+  }
+}
+
+/* next/font exposes these variables on <html>. */
+@theme inline {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    color-scheme: light;
+    /* Linked and focused targets land below the sticky header (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    /* The page scrollbar in paper and ink, not the OS grey. */
+    scrollbar-color: color-mix(in oklab, var(--color-ink) 38%, var(--color-paper)) var(--color-paper-deep);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 0, "cv11" 1;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  /* Controls draw their own pressed state. */
+  a,
+  button,
+  label,
+  [role="combobox"],
+  [role="option"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Autofilled fields keep the paper look: a faint lime wash still says
+     "the browser filled this" without the browser's blue-grey slab.
+     :is() keeps the rule alive in browsers that know only one spelling. */
+  input:is(:autofill, :-webkit-autofill) {
+    -webkit-text-fill-color: var(--color-ink);
+    caret-color: var(--color-ink);
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-lime) 35%, var(--color-paper));
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* No CSS smooth scrolling: sections below the hero use
+     content-visibility, so a smooth scroll would aim at estimated
+     positions and overshoot. Instant jumps land exactly. */
+}
+
+/* ── Components ───────────────────────────────────────────────── */
+
+@layer components {
+  /* Mono metadata labels: [01], LOCAL TIME, tags. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  /* Infinite marquee. The track holds two identical halves and
+     slides by -50%, so the loop is seamless. It pauses on hover,
+     when it is off-screen, and when the visitor pauses motion. */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: var(--animate-marquee);
+    will-change: transform;
+  }
+  .marquee:hover .marquee-track,
+  .marquee[data-offscreen="true"] .marquee-track,
+  :root[data-motion="paused"] .marquee-track,
+  :root[data-motion="paused"] .animate-ping-soft {
+    animation-play-state: paused;
+  }
+
+  /* Hand-placed stickers. */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sticker);
+    font-family: var(--font-mono);
+    font-size: clamp(0.6875rem, 0.85vw, 0.875rem);
+    line-height: 1;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.65em 1em;
+  }
+}
+
+/* ── Rendering ────────────────────────────────────────────────── */
+
+/* Sections below the hero skip style, layout and paint until they near
+   the viewport. They stay in the accessibility tree and in find-in-page;
+   "auto" remembers each section's real size once it has rendered. */
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
+/* While jumping to an in-page target, lay everything out for real so the
+   jump measures true positions instead of estimates (components/hash-jump.tsx). */
+.render-all .defer-render {
+  content-visibility: visible;
+}
+
+/* ── Lab ──────────────────────────────────────────────────────── */
+
+/* Inset ring, concentric with the 1.75rem tile: 1.75rem - 10px. */
+.lab-stage:focus-visible {
+  outline-offset: -10px;
+  border-radius: calc(1.75rem - 10px);
+}
+
+.weight-letter {
+  font-weight: var(--w, 300);
+  transition: font-weight 180ms var(--ease-out-quint);
+}
+
+/* ── Reduced motion: settle everything ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    will-change: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The separators turn a quarter when you hover the name. */
+@media (prefers-reduced-motion: no-preference) {
+  .marquee:hover .marquee-star {
+    rotate: 90deg;
+  }
+}
+
+/* ── Hero loader ─────────────────────────────────────────────────
+   Driven by <html data-intro>, which the boot script (lib/boot-script.ts)
+   sets before first paint. "loading": a paper screen with the counter and
+   the real hero star spinning in the centre. "reveal": the screen
+   dissolves, the star springs into its slot, the wordmarks rise. With no
+   attribute this is all inert and the hero is the resting hero.
+
+   Choreography (Emil's choreograph rules): the star is the lead and moves
+   first and furthest; the wordmarks support it and land as it lands; the
+   stickers are decoration and arrive after. Every "loading" style runs as
+   a 6.5s animation so that, if the script ever dies, the page clears
+   itself. */
+
+:root {
+  /* A spring with ~9% overshoot, sampled into linear(). Used by the
+     loader and by CSS hover lifts. */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* One turn of the loading star. Keep in sync with INTRO.spinMs. */
+  --intro-spin: 1300ms;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.04, 0.14, 0.275, 0.424, 0.571, 0.706, 0.822, 0.916, 0.989, 1.04, 1.072, 1.09,
+      1.095, 1.091, 1.082, 1.069, 1.055, 1.041, 1.028, 1.017, 1.008, 1.001, 0.996, 1
+    );
+  }
+}
+
+/* Stickers wait for the star when the loader plays. */
+.animate-sticker-in {
+  animation-delay: calc(var(--sticker-delay, 0ms) + var(--intro-offset, 0ms));
+}
+
+.intro-overlay {
+  display: none;
+}
+.intro-count {
+  counter-reset: intro var(--intro-count, 1);
+}
+.intro-count::after {
+  content: counter(intro);
+}
+
+/* Both states: the screen exists, the name band sits above it (so the
+   real star shows through) and may overflow vertically. */
+:root[data-intro] .intro-overlay {
+  display: block;
+}
+:root[data-intro] .hero-band {
+  z-index: 46;
+}
+:root[data-intro] .hero-band .marquee {
+  overflow: visible;
+}
+/* No hover quarter-turn mid-handoff; it would fight the landing spin. */
+:root[data-intro] .marquee:hover .marquee-star {
+  rotate: none;
+}
+
+/* Loading: everything in the band but the star waits; the star holds
+   the centre and spins; the marquee holds still under it. The hold is
+   plain properties (so a resize re-centres the star at once); the
+   delayed "intro-release" animation is the failsafe that undoes it. */
+:root[data-intro="loading"] .intro-overlay {
+  animation: intro-failsafe 400ms var(--ease-out-quint) 6.5s forwards;
+}
+:root[data-intro="loading"] .marquee-track {
+  animation-play-state: paused;
+}
+:root[data-intro="loading"] .intro-word,
+:root[data-intro="loading"] .animate-sticker-in {
+  opacity: 0;
+  animation: intro-release 1ms 6.5s forwards;
+}
+:root[data-intro="loading"] [data-intro-star] {
+  /* The boot script measures these in the first frame; the fallbacks
+     assume the star's centre sits 4.07em into the name. */
+  translate: var(--intro-dx, calc(50vw - 4.07em)) var(--intro-dy, 0px);
+  scale: var(--intro-scale, 1.4);
+  animation: intro-release 1ms 6.5s forwards;
+}
+:root[data-intro="loading"] [data-intro-star] svg {
+  animation: star-spin var(--intro-spin) linear 5;
+}
+
+/* Reveal: dissolve, land, rise. */
+:root[data-intro="reveal"] {
+  --intro-offset: 700ms;
+}
+:root[data-intro="reveal"] .intro-overlay {
+  animation: intro-dissolve 700ms var(--ease-out-quint) both;
+  pointer-events: none;
+}
+:root[data-intro="reveal"] [data-intro-star] {
+  animation: intro-land 950ms var(--ease-spring) both;
+}
+:root[data-intro="reveal"] .intro-word {
+  animation: intro-word 650ms var(--ease-out-quint) both;
+  animation-delay: calc(180ms + var(--intro-i, 0) * 110ms);
+}
+
+@keyframes intro-release {
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes intro-land {
+  from {
+    translate: var(--intro-dx, calc(50vw - 4.07em)) var(--intro-dy, 0px);
+    scale: var(--intro-scale, 1.4);
+  }
+}
+@keyframes star-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    translate: 0 0.08em;
+    filter: blur(4px);
+  }
+}
+@keyframes intro-dissolve {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
