@@ -1,9 +1,29 @@
 import type { NextConfig } from "next";
+import { posthogHosts, posthogRelayPath } from "./lib/posthog";
+
+const posthogIngestHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+
+function posthogRewrites() {
+  if (!posthogIngestHost) return [];
+  const { ingest, assets } = posthogHosts(posthogIngestHost);
+  // The asset rules must come before the catch-all.
+  return [
+    { source: `${posthogRelayPath}/static/:path*`, destination: `${assets}/static/:path*` },
+    { source: `${posthogRelayPath}/array/:path*`, destination: `${assets}/array/:path*` },
+    { source: `${posthogRelayPath}/:path*`, destination: `${ingest}/:path*` },
+  ];
+}
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    return [{ source: "/api/contact", destination: "https://life-os-app-teal.vercel.app/api/enquiry" }];
+    return [
+      { source: "/api/contact", destination: "https://life-os-app-teal.vercel.app/api/enquiry" },
+      ...posthogRewrites(),
+    ];
   },
+  // PostHog's API paths end in a slash (/e/, /flags/), which Next.js would
+  // otherwise redirect away before the relay rewrite runs.
+  skipTrailingSlashRedirect: true,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
