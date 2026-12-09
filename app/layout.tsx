@@ -8,6 +8,7 @@ import { Toaster } from "@/components/toaster";
 import { site } from "@/lib/content";
 import { bootScript } from "@/lib/boot-script";
 import "./globals.css";
+import "./portfolio.css";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],

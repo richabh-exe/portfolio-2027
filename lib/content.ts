@@ -35,7 +35,7 @@ export type Sticker = {
 export const site = {
   legalName: "Rishabh Shukla",
   name: "Richabh",
-  url: "https://richabh.com",
+  url: "https://portfolio-2027-xi.vercel.app",
   email: "work@richabh.com",
   title: "Richabh: motion-first frontend developer",
   description:
@@ -59,15 +59,14 @@ export const nav: NavItem[] = [
   { label: "Work", href: "/#work", kind: "section" },
   { label: "Lab", href: "/#lab", kind: "section" },
   { label: "About", href: "/#about", kind: "section" },
-  // TODO(richabh): no Writing page or section exists yet, so it shows as "Soon".
-  { label: "Writing", kind: "soon" },
+  { label: "Writing", href: "/writing/kosh-ui", kind: "page" },
   { label: "Contact", href: "/#contact", kind: "section" },
 ];
 
 /* ── Hero ───────────────────────────────────────────────────── */
 
 export const hero = {
-  /** "Richabh." runs as the marquee; the period takes the accent. */
+  /** Display name in the hero signature. */
   name: "Richabh",
   thesis: ["Motion, engineered into", "the interface."],
   rolesLabel: "Hats I wear",
@@ -79,34 +78,15 @@ export const hero = {
     { label: "Freelancer", accent: "pink" },
   ] satisfies Role[],
   intro:
-    "I’m Rishabh, Richabh on the internet. I design and build interfaces where movement tells you what just changed, and the page still makes sense with the effects turned off. Right now that means Kosh, an animated React component library you can install from shadcn’s registry as @kosh, and Life OS, the system I run my days on, where an MCP agent can capture and organise but can’t publish, delete or mark work done.",
-  links: {
-    hello: { label: "Say hello", href: "mailto:work@richabh.com" },
-    about: { label: "More about me", href: "#about" },
-  },
-  stickers: [
-    {
-      text: "Motion-first",
-      accent: "lime",
-      position: { bottom: "-0.9rem", left: "6%" },
-      rotate: -7,
-    },
-    {
+    "I’m Rishabh Shukla, a frontend developer in Lucknow. I build tools that make changing data easier to read and complex systems feel approachable.",
+  sticker: {
       text: "Now building Kosh",
       accent: "violet",
       href: "https://koshui.dev",
-      position: { top: "0.4rem", right: "8%" },
+      position: { bottom: "-0.65rem", right: "8%" },
       rotate: 6,
-    },
-    {
-      text: "Reduced-motion friendly",
-      accent: "sky",
-      position: { bottom: "-1.1rem", right: "28%" },
-      rotate: 3,
-      desktopOnly: true,
-    },
-  ] satisfies Sticker[],
-  edition: "Portfolio ’26",
+  } satisfies Sticker,
+  edition: "Portfolio ’27",
   loadingLabel: "Loading",
 };
 
@@ -131,8 +111,8 @@ export const sections = {
     id: "work",
     index: "01",
     kicker: "Selected work",
-    title: "Things I’ve built and still use.",
-    intro: "A component library, the system I run my days on, and the site you’re reading.",
+    title: "Inside the projects.",
+    intro: "Browse the screens behind each project.",
   },
   lab: {
     id: "lab",
@@ -182,7 +162,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "kosh",
-    name: "Kosh",
+    name: "Kosh UI",
     year: "2026",
     accent: "lilac",
     tags: ["Motion", "Dev", "shadcn registry"],
@@ -226,7 +206,7 @@ export const projects: Project[] = [
     accent: "orange",
     tags: ["Motion", "Dev", "Next.js"],
     summary:
-      "This site. Paper, ink and a star that lands between the letters of my name. Every animation has a settled version for reduced motion, and a pause switch for everyone else.",
+      "An earlier edition of this portfolio. Explore the typography, experiments and contact form that shaped the current design.",
     image: {
       src: "/work/richabh.webp",
       width: 2000,
@@ -350,9 +330,7 @@ export const contact = {
     { value: "other", label: "Other", accent: "orange" },
   ] satisfies { value: string; label: string; accent: Accent }[],
   timelines: ["As soon as possible", "Within a month", "1-3 months", "Just exploring"],
-  // TODO(richabh): no form backend yet. Submitting opens the visitor's email
-  // app with the message filled in. Swap in a server action when you pick one.
-  submitNote: "Sending opens your email app with everything filled in.",
+  submitNote: "Goes directly to my project inbox.",
 };
 
 /* ── Footer ─────────────────────────────────────────────────── */

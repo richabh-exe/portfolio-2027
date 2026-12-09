@@ -63,11 +63,11 @@ var measure=function(){
 if(done)return;
 var word=document.getElementById("hero-name");star=document.querySelector("[data-intro-star]");
 if(!word||!star){star=null;return}
-var r=word.getBoundingClientRect(),fs=parseFloat(getComputedStyle(star).fontSize)||100;
+var r=star.offsetParent.getBoundingClientRect();
 var size=Math.min(Math.max(Math.min(d.clientWidth,innerHeight)*0.17,${INTRO.starMin}),${INTRO.starMax});
-set("--intro-dx",Math.round(d.clientWidth/2-(r.right+star.offsetWidth/2))+"px");
-set("--intro-dy",Math.round(innerHeight/2-(r.top+r.height/2))+"px");
-set("--intro-scale",(size/(fs*0.42)).toFixed(3));
+set("--intro-dx",Math.round(d.clientWidth/2-(r.left+star.offsetLeft+star.offsetWidth/2))+"px");
+set("--intro-dy",Math.round(innerHeight/2-(r.top+star.offsetTop+star.offsetHeight/2))+"px");
+set("--intro-scale",(size/star.offsetWidth).toFixed(3));
 };
 var clear=function(){
 if(done)return;done=true;

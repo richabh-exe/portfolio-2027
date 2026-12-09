@@ -19,19 +19,17 @@ export function Hero() {
 
       {/* Raised above the loading screen while the loader runs, so the real
           star shows through it (see "Hero loader" in globals.css). */}
-      <div className="hero-band relative">
+      <Container className="hero-band relative">
         <NameMarquee id="hero-name" name={hero.name} />
-        {hero.stickers.map((sticker, index) => (
-          <Sticker key={sticker.text} sticker={sticker} delay={120 + index * 90} />
-        ))}
-      </div>
+        <Sticker sticker={hero.sticker} delay={120} />
+      </Container>
 
-      <Container className="grid gap-y-12 pt-16 md:pt-24 lg:grid-cols-12 lg:gap-x-8">
+      <Container className="grid gap-y-12 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
         <div className="flex flex-col gap-10 md:gap-12 lg:col-span-8">
           <p className="text-thesis text-balance">
             {/* Two set lines from md up; on phones it wraps and balances naturally. */}
             {lineOne} <br className="hidden md:inline" />
-            <span className="text-red-ink">{lineTwo}</span>
+            <span className="text-orange-ink">{lineTwo}</span>
           </p>
           <RoleRotator label={hero.rolesLabel} roles={hero.roles} />
         </div>
@@ -39,8 +37,8 @@ export function Hero() {
         <div className="max-w-[40rem] lg:col-span-4 lg:max-w-none lg:pt-2">
           <p className="text-lede text-pretty">{hero.intro}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-lg">
-            <ArrowLink href={hero.links.hello.href}>{hero.links.hello.label}</ArrowLink>
-            <ArrowLink href={hero.links.about.href}>{hero.links.about.label}</ArrowLink>
+            <a className="action-pill" href="#work">View selected work <span aria-hidden="true">↓</span></a>
+            <ArrowLink href="#contact">Say hello</ArrowLink>
           </div>
         </div>
       </Container>

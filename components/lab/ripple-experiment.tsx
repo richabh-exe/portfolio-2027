@@ -12,7 +12,7 @@ const ROWS = 5;
  * or Space ripples from the centre), so the dots never become 35 tab
  * stops. With reduced or paused motion the wave is a colour change.
  */
-export function RippleExperiment() {
+export function RippleExperiment({ alternate }: { alternate: boolean }) {
   const dotsRef = useRef<HTMLSpanElement[]>([]);
   const still = useStill();
 
@@ -25,7 +25,7 @@ export function RippleExperiment() {
       if (!dot) return;
       const col = index % COLS;
       const row = Math.floor(index / COLS);
-      const delay = Math.hypot(col - originCol, row - originRow) * 55;
+      const delay = Math.hypot(col - originCol, row - originRow) * (alternate ? 28 : 75);
       dot.getAnimations().forEach((animation) => animation.cancel());
       if (still) {
         dot.animate(

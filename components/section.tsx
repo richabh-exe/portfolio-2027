@@ -21,9 +21,8 @@ export function Section({
   return (
     <section id={copy.id} aria-labelledby={titleId} className={cn("defer-render py-14 md:py-20", className)}>
       <Container>
-        <header className="grid gap-y-5 border-t-[1.5px] border-ink pt-5 md:grid-cols-12 md:gap-x-8 md:pt-6">
+        <header className="grid gap-y-5 border-t border-line pt-5 md:grid-cols-12 md:gap-x-8 md:pt-6">
           <p className="label flex gap-3 md:col-span-3">
-            <span>[{copy.index}]</span>
             <span>{copy.kicker}</span>
           </p>
           <div className="md:col-span-9">

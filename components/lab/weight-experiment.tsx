@@ -12,7 +12,7 @@ const HEAVY = 900;
  * same "pointer" across the word. Weights are written straight to CSS
  * variables, so a pointer move never re-renders React.
  */
-export function WeightExperiment() {
+export function WeightExperiment({ alternate }: { alternate: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<HTMLSpanElement[]>([]);
   const [position, setPosition] = useState<number | null>(null);
@@ -22,7 +22,7 @@ export function WeightExperiment() {
     if (!stage) return;
     const box = stage.getBoundingClientRect();
     const x = fraction === null ? null : box.left + fraction * box.width;
-    const reach = box.width * 0.32;
+    const reach = box.width * (alternate ? 0.54 : 0.22);
     for (const letter of lettersRef.current) {
       if (!letter) continue;
       let weight = LIGHT;

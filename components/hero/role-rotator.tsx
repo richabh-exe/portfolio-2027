@@ -22,12 +22,12 @@ export function RoleRotator({ label, roles }: { label: string; roles: Role[] }) 
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (paused || !inView) return;
+    if (paused || reduce || !inView) return;
     const id = setInterval(() => {
       if (!document.hidden) setIndex((current) => (current + 1) % roles.length);
     }, INTERVAL);
     return () => clearInterval(id);
-  }, [paused, inView, roles.length]);
+  }, [paused, reduce, inView, roles.length]);
 
   const role = roles[index];
 

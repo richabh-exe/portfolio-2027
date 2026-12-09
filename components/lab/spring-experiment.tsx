@@ -12,7 +12,7 @@ const STAR =
  * moving, and stops when it settles. Arrow keys pull it the same way.
  * With reduced or paused motion, it returns home without bouncing.
  */
-export function SpringExperiment() {
+export function SpringExperiment({ alternate }: { alternate: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const starRef = useRef<HTMLButtonElement>(null);
   const lineRef = useRef<SVGLineElement>(null);
@@ -56,8 +56,8 @@ export function SpringExperiment() {
       const dt = Math.min(0.032, (now - s.last) / 1000);
       s.last = now;
       // Playful but quick to settle: roughly bounce 0.2 at 0.5s.
-      const stiffness = 170;
-      const damping = 13;
+      const stiffness = alternate ? 320 : 130;
+      const damping = alternate ? 24 : 13;
       s.vx += (-stiffness * s.x - damping * s.vx) * dt;
       s.vy += (-stiffness * s.y - damping * s.vy) * dt;
       s.x += s.vx * dt;

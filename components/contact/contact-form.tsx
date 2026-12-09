@@ -1,8 +1,7 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { accentVars, type Accent } from "@/lib/accents";
-import { toast } from "@/lib/toast";
 import { cn } from "@/lib/cn";
 import { ListboxSelect } from "./listbox-select";
 
@@ -10,12 +9,6 @@ type Field = "name" | "email" | "type" | "message";
 type Errors = Partial<Record<Field, string>>;
 
 /**
- * There is no form backend yet, so the form never pretends to send.
- * On submit it validates, then opens the visitor's email app with
- * everything filled in (a mailto: link). Nothing leaves the page until
- * they press send there. Replace `deliver` with a server action when a
- * backend exists.
- *
  * Accessibility: labels above fields, errors below them, validation on
  * submit (never a disabled submit), aria-invalid + aria-describedby,
  * and focus moves to the first field that needs attention.
@@ -34,6 +27,12 @@ export function ContactForm({
   const [errors, setErrors] = useState<Errors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const id = useId();
+  const started = useRef(0);
+  const pending = useRef(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [draft, setDraft] = useState("");
+  useEffect(() => { started.current = Date.now(); }, []);
+
 
   function validate(data: FormData): Errors {
     const next: Errors = {};
@@ -46,7 +45,7 @@ export function ContactForm({
     return next;
   }
 
-  function deliver(data: FormData) {
+  async function deliver(data: FormData) {
     const text = (key: string) => String(data.get(key) ?? "").trim();
     const type = projectTypes.find((option) => option.value === text("type"))?.label ?? "Project";
     const subject = `${type}: ${text("name")}`;
@@ -58,8 +57,31 @@ export function ContactForm({
       `Project type: ${type}`,
       `Timeline: ${text("timeline") || "Not sure yet"}`,
     ].join("\n");
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    toast("Opening your email app");
+    if (pending.current) return;
+    pending.current = true;
+    setDraft(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    setStatus("sending");
+    try {
+      // The intake checks the age of the form. Renew a stale session before submitting.
+      if (!started.current || Date.now() - started.current > 5 * 3600000) started.current = Date.now();
+      const remaining = 3200 - (Date.now() - started.current);
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: text("name"), email: text("email"), message: body,
+          fromLens: "portfolio-2027", company: text("company"), startedAt: started.current,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok || (await response.json()).ok !== true) throw new Error("Delivery failed");
+      setStatus("sent");
+    } catch {
+      setStatus("failed");
+    } finally {
+      pending.current = false;
+    }
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -85,8 +107,15 @@ export function ContactForm({
   const input =
     "w-full border-b-[1.5px] border-ink bg-transparent py-2.5 text-lg tracking-[-0.01em] transition-[border-color] duration-150 aria-[invalid=true]:border-red-ink";
 
+  if (status === "sent") return (
+    <div role="status" className="sent-message"><h3>Message received.</h3><p>Thanks for reaching out. I’ll reply to the email address you shared.</p>
+      <button type="button" className="editorial-link" onClick={() => { started.current = Date.now(); setStatus("idle"); }}>Write another message ↗</button>
+    </div>
+  );
+
   return (
     <form ref={formRef} onSubmit={onSubmit} onChange={onChange} noValidate className="flex flex-col gap-9">
+      <input type="text" name="company" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <p className="label text-ink-muted">All fields are required except the timeline.</p>
 
       <div className="grid gap-9 sm:grid-cols-2 sm:gap-x-6">
@@ -94,6 +123,7 @@ export function ContactForm({
           <input
             id={`${id}-name`}
             name="name"
+            maxLength={160}
             autoComplete="name"
             required
             aria-invalid={Boolean(errors.name)}
@@ -105,6 +135,7 @@ export function ContactForm({
           <input
             id={`${id}-email`}
             name="email"
+            maxLength={254}
             type="email"
             autoComplete="email"
             spellCheck={false}
@@ -166,6 +197,7 @@ export function ContactForm({
         <textarea
           id={`${id}-message`}
           name="message"
+          maxLength={4400}
           rows={4}
           required
           aria-invalid={Boolean(errors.message)}
@@ -180,11 +212,13 @@ export function ContactForm({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="submit"
+          disabled={status === "sending"}
           className="label inline-flex h-12 items-center gap-3 rounded-full border-[1.5px] border-ink bg-ink px-6 text-paper transition-[translate,box-shadow,scale] duration-200 ease-[var(--ease-out-quint)] hover:-translate-y-0.5 hover:shadow-[3px_4px_0_0_var(--color-lime)] active:scale-[0.96]"
         >
-          Send <span aria-hidden="true">↗</span>
+          {status === "sending" ? "Sending…" : "Send inquiry"} <span aria-hidden="true">↗</span>
         </button>
-        <p className="label text-ink-muted">{submitNote}</p>
+        <p className="label text-ink-muted" role="status">{status === "sending" ? "Sending your message…" : submitNote}</p>
+        {status === "failed" && <p role="alert">Delivery could not be confirmed. <a href={draft} className="editorial-link">Open your email draft ↗</a></p>}
       </div>
     </form>
   );

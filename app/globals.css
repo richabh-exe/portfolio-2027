@@ -70,7 +70,7 @@
   --text-thesis--letter-spacing: -0.038em;
   --text-thesis--font-weight: 600;
 
-  --text-section: clamp(2.5rem, 5.6vw, 5.25rem);
+  --text-section: clamp(2.4rem, 4.5vw, 4.2rem);
   --text-section--line-height: 1.02;
   --text-section--letter-spacing: -0.045em;
   --text-section--font-weight: 600;

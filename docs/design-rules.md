@@ -20,9 +20,9 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
 | Avoid Inter as default (taste) | The brief names Inter Tight + JetBrains Mono. |
 | Warm-paper palette banned (taste) | That ban targets premium-consumer briefs; the brief asks for warm off-white paper. |
 | One accent per page (taste) | The brief defines a per-project accent system. |
-| No section-number eyebrows, max 1 eyebrow per 3 sections (taste) | The brief asks for `[01]` mono index markers on every section. |
+| No section-number eyebrows, max 1 eyebrow per 3 sections (taste) | Use a quiet section label above or alongside each heading. |
 | No locale/time strips (taste) | The brief asks for the live IST clock and the coordinates line. |
-| One marquee per page (taste) | The brief asks for both the name marquee and the skills marquee. |
+| One marquee per page (taste) | The hero uses one static wordmark and an interactive star. The skills marquee remains. |
 | Dark mode by default (taste) | The brief asks for a light paper theme only. |
 | Headline tracking -0.01 to -0.02em (better-typography, heuristic) | The brief asks for tight tracking on large headings. |
 | Shadows instead of borders (better-ui) | The sticker look is ink borders + hard offset shadows. |
@@ -38,7 +38,7 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
 - Hero loader (asked for by the owner on 2026-12-09, replacing the earlier "no spinner, don't
   delay the page" brief): paper screen, "Loading" and a 1-100 counter, the real hero star
   spinning in the centre (linear). At 100 the screen dissolves (700ms ease-out), the star
-  slows to upright and springs into its slot (950ms `--ease-spring`), the wordmarks rise
+  slows to upright and springs into its slot (950ms `--ease-spring`), the wordmark rises
   (650ms ease-out, from 180ms, 110ms apart), stickers follow (from 700ms). Any input skips
   it; it never runs for reduced motion, paused motion, deep links or other pages. Timing
   lives in `INTRO` in `lib/boot-script.ts`.

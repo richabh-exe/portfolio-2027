@@ -11,6 +11,7 @@ export function AboutSection() {
               {paragraph}
             </p>
           ))}
+          <a className="editorial-link w-fit" href="/resume">Read my résumé ↗</a>
         </div>
 
         <aside

@@ -20,7 +20,7 @@ export function SiteHeader() {
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="size-[0.8em] text-red transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:rotate-90"
+                className="size-[0.8em] text-orange transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:rotate-90"
               >
                 <path
                   fill="currentColor"
