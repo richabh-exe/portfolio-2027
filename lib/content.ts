@@ -33,9 +33,12 @@ export const site = {
   name: "Richabh",
   url: "https://richabh.com",
   email: "work@richabh.com",
-  title: "Richabh: motion-first frontend developer",
+  /** The search result title. Keep it under ~60 characters and keep the legal name in it. */
+  title: "Richabh (Rishabh Shukla): motion-first frontend developer",
+  /** The search result snippet. Keep it under ~160 characters. */
   description:
-    "Motion-first frontend developer and applied-AI builder in Lucknow, India. I build Kosh, an animated React component library, and Life OS, a personal system with an MCP agent.",
+    "Rishabh Shukla, motion-first frontend developer in Lucknow, India. I build Kosh UI, animated React components, and Life OS, a personal system with an MCP agent.",
+  jobTitle: "Frontend developer",
   location: {
     city: "Lucknow",
     country: "India",

@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { Container } from "@/components/container";
+import { pageMetadata, pages } from "@/lib/seo";
 import { PrintResume } from "./print-resume";
 
-export const metadata = { title: "Rishabh Shukla — Résumé" };
+export const metadata = pageMetadata({
+  path: pages.resume.path,
+  title: "Résumé: Rishabh Shukla, frontend developer",
+  description:
+    "Résumé of Rishabh Shukla, a frontend developer and designer in Lucknow, India: proposal writing since 2023, Kosh UI, Life OS, Poocho and a React and Next.js toolkit.",
+});
 
 export default function Resume() {
   return (

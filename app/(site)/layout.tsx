@@ -22,20 +22,26 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+/**
+ * Site-wide defaults only. Canonical URLs, og:url and share titles are
+ * per page (see pageMetadata in lib/seo.ts), so a page can't inherit the
+ * homepage's.
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s · ${site.name}` },
   description: site.description,
+  applicationName: site.name,
   authors: [{ name: site.legalName, url: site.url }],
-  openGraph: {
-    type: "website",
-    url: site.url,
-    siteName: site.name,
-    title: site.title,
-    description: site.description,
-    locale: "en_IN",
+  creator: site.legalName,
+  publisher: site.legalName,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  twitter: { card: "summary_large_image", creator: "@_richabh" },
+  openGraph: { type: "website", siteName: site.name, locale: "en_IN" },
+  twitter: { card: "summary_large_image", site: "@_richabh", creator: "@_richabh" },
 };
 
 export const viewport: Viewport = {

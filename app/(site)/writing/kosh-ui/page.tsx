@@ -2,14 +2,56 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/container";
 import { CommitDemo } from "@/components/work/commit-demo";
+import { site } from "@/lib/content";
 import { galleries } from "@/lib/project-galleries";
+import { absoluteUrl, jsonLdScript, pageMetadata, pages, personRef } from "@/lib/seo";
 
-export const metadata = { title: "Kosh UI — Making a dashboard update legible", description: "A hands-on case study in the motion behind Kosh UI’s changing dashboard values." };
+const page = pages.koshCaseStudy;
+const headline = "Making a dashboard update legible";
+const description =
+  "A hands-on case study of Kosh UI, an open-source React library: how Flow Number keeps a changing dashboard value readable, with or without motion.";
+const liveWall = galleries.kosh[0];
+const shareImage = {
+  url: liveWall.image.src,
+  width: liveWall.image.width,
+  height: liveWall.image.height,
+  alt: "Kosh UI live wall: one push updates the commit total, the delta and the weekly chart.",
+};
+
+export const metadata = pageMetadata({
+  path: page.path,
+  title: `Kosh UI: ${headline.toLowerCase()}`,
+  description,
+  image: shareImage,
+  article: { published: page.published, updated: page.updated },
+});
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline,
+  description,
+  url: absoluteUrl(page.path),
+  mainEntityOfPage: absoluteUrl(page.path),
+  image: [absoluteUrl(shareImage.url)],
+  datePublished: page.published,
+  dateModified: page.updated,
+  inLanguage: "en",
+  author: { ...personRef, "@type": "Person", name: site.legalName, url: site.url },
+  publisher: { ...personRef, "@type": "Person", name: site.legalName, url: site.url },
+  about: {
+    "@type": "SoftwareSourceCode",
+    name: "Kosh UI",
+    url: "https://koshui.dev",
+    codeRepository: "https://github.com/richabh-exe/kosh-ui",
+  },
+};
 
 export default function KoshCaseStudy() {
   const focus = galleries.kosh[2];
   return (
     <main id="main" className="reading-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(articleJsonLd)} />
       <Container>
         <Link className="editorial-link" href="/#work">← Selected work</Link>
         <article>
