@@ -13,7 +13,7 @@
  *    a paper screen with "Loading" and a 1-100 counter, and the real hero
  *    star spinning in the centre. At 100 the state becomes "reveal": the
  *    screen dissolves, the star slows to upright and springs into its slot
- *    between the wordmarks, and the wordmarks rise in. Then the attribute is
+ *    beside the wordmark as the letters rise in. Then the attribute is
  *    removed and the hero is exactly the resting hero.
  *    - The counter follows elapsed time, so a busy main thread catches up
  *      instead of stalling, and it can't pass 99 until fonts and the page
@@ -93,7 +93,7 @@ var svg=star&&star.querySelector("svg");
 var spin=svg&&svg.getAnimations?svg.getAnimations().filter(function(a){return a.animationName==="star-spin"})[0]:null;
 var angle=spin&&spin.currentTime!=null?(spin.currentTime%SPIN)/SPIN*360:0;
 d.setAttribute("data-intro","reveal");
-if(svg&&svg.animate)svg.animate([{rotate:angle+"deg"},{rotate:(Math.ceil(angle/90)*90+90)+"deg"}],{duration:900,easing:"cubic-bezier(0.22, 1, 0.36, 1)"});
+if(svg&&svg.animate)svg.animate([{rotate:angle+"deg"},{rotate:(Math.ceil((angle+45)/360)*360)+"deg"}],{duration:900,easing:"cubic-bezier(0.22, 1, 0.36, 1)"});
 }catch(e){d.setAttribute("data-intro","reveal")}
 setTimeout(settle,1700);
 setTimeout(clear,4500);

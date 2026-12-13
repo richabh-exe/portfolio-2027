@@ -4,15 +4,14 @@ import { hero } from "@/lib/content";
 import { CreativePovLink } from "./creative-pov-link";
 import { Facts } from "./facts";
 import { NameMarquee } from "./name-marquee";
-import { RoleRotator } from "./role-rotator";
 import { Sticker } from "./sticker";
 
 export function Hero() {
   const [lineOne, lineTwo] = hero.thesis;
 
   return (
-    <section aria-labelledby="hero-name" className="relative overflow-x-clip pt-5 md:pt-8">
-      <Container className="flex items-center justify-between gap-4 pb-3 md:pb-5">
+    <section aria-labelledby="hero-name" className="portfolio-hero relative overflow-x-clip pt-4 md:pt-6">
+      <Container className="hero-meta flex items-center justify-between gap-4 pb-4">
         <p className="label text-ink-muted">{hero.edition}</p>
         <CreativePovLink />
       </Container>
@@ -24,26 +23,39 @@ export function Hero() {
         <Sticker sticker={hero.sticker} delay={120} />
       </Container>
 
-      <Container className="grid gap-y-12 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
-        <div className="flex flex-col gap-10 md:gap-12 lg:col-span-8">
+      <Container className="hero-intro grid gap-y-7 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-7">
           <p className="text-thesis text-balance">
             {/* Two set lines from md up; on phones it wraps and balances naturally. */}
             {lineOne} <br className="hidden md:inline" />
-            <span className="text-orange-ink">{lineTwo}</span>
+            <span className="thesis-stroke">
+              {lineTwo}
+              <svg viewBox="0 0 320 22" aria-hidden="true" preserveAspectRatio="none">
+                <path
+                  d="M3 16Q168 -2 316 8Q214 6 90 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           </p>
-          <RoleRotator label={hero.rolesLabel} roles={hero.roles} />
         </div>
 
-        <div className="max-w-[40rem] lg:col-span-4 lg:max-w-none lg:pt-2">
+        <div className="max-w-[40rem] lg:col-span-5 lg:pl-6">
           <p className="text-lede text-pretty">{hero.intro}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-lg">
-            <a className="action-pill" href="#work">View selected work <span aria-hidden="true">↓</span></a>
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 text-lg">
+            <a className="action-pill" href="#work">
+              View selected work <span aria-hidden="true">↓</span>
+            </a>
             <ArrowLink href="#contact">Say hello</ArrowLink>
           </div>
         </div>
       </Container>
 
-      <Container className="pt-16 pb-20 md:pt-24 md:pb-28">
+      <Container className="pt-12 pb-5 md:pt-16 md:pb-8">
         <Facts />
       </Container>
 

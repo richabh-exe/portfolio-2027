@@ -12,10 +12,6 @@ export type NavItem =
   | { label: string; href: string; kind: "section" | "page" }
   | { label: string; kind: "soon" };
 
-export type Fact =
-  | { label: string; kind: "text"; value: string }
-  | { label: string; kind: "clock" };
-
 export type Role = { label: string; accent: Accent };
 
 export type Sticker = {
@@ -58,6 +54,7 @@ export const site = {
 export const nav: NavItem[] = [
   { label: "Work", href: "/#work", kind: "section" },
   { label: "Lab", href: "/#lab", kind: "section" },
+  { label: "Services", href: "/#what-i-do", kind: "section" },
   { label: "About", href: "/#about", kind: "section" },
   { label: "Writing", href: "/writing/kosh-ui", kind: "page" },
   { label: "Contact", href: "/#contact", kind: "section" },
@@ -83,7 +80,7 @@ export const hero = {
       text: "Now building Kosh",
       accent: "violet",
       href: "https://koshui.dev",
-      position: { bottom: "-0.65rem", right: "8%" },
+      position: { bottom: "-0.65rem", right: "var(--sticker-right, 22%)" },
       rotate: 6,
   } satisfies Sticker,
   edition: "Portfolio ’27",
@@ -92,15 +89,11 @@ export const hero = {
 
 /* ── Facts ──────────────────────────────────────────────────── */
 
-export const facts: Fact[] = [
-  { label: "Based", kind: "text", value: "Lucknow, India" },
-  { label: "Local time", kind: "clock" },
-  {
-    label: "Right now",
-    kind: "text",
-    value: "Building Kosh, and taking on a few web projects on evenings and weekends.",
-  },
-];
+export const facts = {
+  clock: "Local time",
+  now: "Right now",
+  current: "Building Kosh, and taking on a few web projects on evenings and weekends.",
+};
 
 /* ── Sections ───────────────────────────────────────────────── */
 

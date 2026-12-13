@@ -3,15 +3,7 @@
 import { useRef } from "react";
 import { ENTRY_KEY, PAPER_1459, sunPlacement } from "@/lib/creative-entry";
 
-/**
- * The door to /creative ("Re:"). It stays a real link, so middle-click,
- * modifier-click, "copy link" and no-JavaScript all behave normally.
- *
- * A plain click plays the hand-off: the orange dot comes loose from the
- * pill and floats up and left, growing and starting to glow, while the
- * page clears to warm paper. The next page opens on that exact frame,
- * with the dot hanging where it stopped, now the 2:59 PM sun.
- */
+/** Keep native link behaviour for modifier clicks and restore the handoff on browser Back. */
 export function CreativePovLink() {
   const dotRef = useRef<HTMLSpanElement>(null);
   const busy = useRef(false);
@@ -35,7 +27,7 @@ export function CreativePovLink() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       document.documentElement.dataset.motion === "paused";
 
-    // The veil clears the page down to warm paper, the first frame of Re:.
+    const sun = document.createElement("span");
     const veil = document.createElement("div");
     veil.setAttribute("aria-hidden", "true");
     Object.assign(veil.style, {
@@ -47,17 +39,26 @@ export function CreativePovLink() {
       pointerEvents: "none",
     });
     document.body.append(veil);
+    window.addEventListener(
+      "pageshow",
+      () => {
+        busy.current = false;
+        dot.style.visibility = "";
+        veil.remove();
+        sun.remove();
+      },
+      { once: true },
+    );
 
     if (still) {
-      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" }).finished.then(() =>
-        window.location.assign(href),
-      );
+      veil
+        .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" })
+        .finished.then(() => window.location.assign(href));
       return;
     }
 
     const from = dot.getBoundingClientRect();
     const to = sunPlacement(window.innerWidth, window.innerHeight);
-    const sun = document.createElement("span");
     sun.setAttribute("aria-hidden", "true");
     Object.assign(sun.style, {
       position: "fixed",
@@ -91,7 +92,12 @@ export function CreativePovLink() {
       { duration: 760, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
     );
     veil
-      .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 120, easing: "ease-out", fill: "forwards" })
+      .animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 520,
+        delay: 120,
+        easing: "ease-out",
+        fill: "forwards",
+      })
       .finished.then(() => window.setTimeout(() => window.location.assign(href), 140));
   }
 
@@ -99,14 +105,14 @@ export function CreativePovLink() {
     <a
       href="/creative"
       onClick={onClick}
-      className="group label inline-flex h-8 items-center gap-2 rounded-full border-[1.5px] border-ink px-3 transition-[background-color,translate] duration-200 ease-[var(--ease-snap)] hover:-translate-y-0.5 hover:bg-orange hover:text-on-orange"
+      className="pov-link group label inline-flex h-8 items-center gap-2 rounded-full border-[1.5px] border-ink px-3 transition-[background-color,translate] duration-200 ease-[var(--ease-snap)] hover:-translate-y-0.5 hover:bg-orange hover:text-on-orange"
     >
       <span
         ref={dotRef}
         aria-hidden="true"
         className="size-2 rounded-full bg-orange ring-[1.5px] ring-ink transition-transform duration-300 ease-[var(--ease-out-quint)] group-hover:scale-125"
       />
-      Creative POV
+      Creative POV <span aria-hidden="true">↗</span>
       <span className="sr-only">, the creative version of this portfolio</span>
     </a>
   );

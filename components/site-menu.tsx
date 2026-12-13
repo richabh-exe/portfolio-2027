@@ -99,7 +99,7 @@ export function SiteMenu({
             animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25, ease: easeOut } }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.99, transition: { duration: 0.15, ease: easeOut } }}
             style={{ transformOrigin: "top right" }}
-            className="absolute inset-x-4 top-[calc(100%+0.25rem)] z-50 rounded-3xl border-[1.5px] border-ink bg-paper p-3 shadow-[5px_6px_0_0_var(--color-ink)] md:inset-x-auto md:right-0 md:top-[calc(100%+0.75rem)] md:w-[22rem]"
+            className="absolute inset-x-4 top-[calc(100%+0.25rem)] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border-[1.5px] border-ink bg-paper p-3 shadow-[5px_6px_0_0_var(--color-ink)] md:inset-x-auto md:right-0 md:top-[calc(100%+0.75rem)] md:w-[22rem]"
           >
             <nav aria-label="Main">
               <ul className="flex flex-col">

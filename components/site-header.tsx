@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { Container } from "@/components/container";
 import { CopyEmailButton } from "@/components/copy-email-button";
+import { SectionNav } from "@/components/section-nav";
 import { SiteMenu } from "@/components/site-menu";
 import { AvailableLine } from "@/components/available-line";
 import { nav, site } from "@/lib/content";
@@ -33,8 +34,9 @@ export function SiteHeader() {
           <span className="sr-only">, home</span>
         </Link>
 
+        <SectionNav />
         <div className="flex items-center gap-2 md:gap-3">
-          <AvailableLine className="mr-2 hidden md:flex" availableFrom={site.availableFrom} />
+          <AvailableLine className="header-availability mr-2 hidden md:flex" availableFrom={site.availableFrom} />
           <CopyEmailButton email={site.email} />
           <SiteMenu items={nav} email={site.email} availableFrom={site.availableFrom} />
         </div>
