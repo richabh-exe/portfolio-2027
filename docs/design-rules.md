@@ -50,7 +50,9 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
 - Exits are faster than enters. Keep things interruptible: transitions or springs for
   anything that can be toggled; keyframes only for one-time entrances and loops.
 - Reduced motion: drop movement, scale and blur; keep opacity and colour. The "Pause motion"
-  switch stops autoplaying motion (WCAG 2.2.2).
+  switch in the site menu stops autoplaying motion (WCAG 2.2.2). Its old place in the hero's
+  top row now holds the "Creative POV" link to /creative, a separate world with its own
+  rules in docs/creative/; nothing in this file applies there.
 - Performance: animate transform, opacity, filter, clip-path only. Write per-frame values to
   `element.style`, never React state. `will-change` only where a loop runs.
 - Motion components use `m.*` inside `LazyMotion` (strict).

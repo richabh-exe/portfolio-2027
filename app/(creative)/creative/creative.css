@@ -1,0 +1,657 @@
+/* Re:, the creative side's own stylesheet. It shares nothing with the
+   main site's CSS and scans only creative files, so neither stylesheet
+   carries the other's utilities. The story and its rules are the owner's
+   "Re: main story" (Draft 2); see docs/creative/README.md. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../../components/creative";
+
+@theme {
+  --color-*: initial;
+
+  /* 14:59: the main site's paper, warmed ~4% toward the afternoon. */
+  --color-paper: #f4ecde;
+  /* 15:00, hazy afternoon. */
+  --color-haze: #f2e2c4;
+  --color-ink: #2b1a0e; /* 14.9:1 on paper */
+  --color-ink-soft: #6a5038; /* 6.4:1 on paper */
+  --color-burnt: #a8430f; /* things you can press: 5.2:1 on paper */
+  --color-sun: #ff7922; /* the main site's orange dot, now the sun */
+  --color-diff-del: #9c2b23;
+  --color-diff-add: #2f6b32;
+  --color-white: #ffffff;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --font-story: var(--font-story), "Iowan Old Style", Georgia, var(--font-deva), serif;
+  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-story);
+    font-optical-sizing: auto;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  /* While the prologue runs the page holds still; it never traps keys. */
+  html[data-phase="prologue"] body {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  /* Film grain, the same on every scene. Animated only while motion is on. */
+  .re-grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.11;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .1 0 0 0 0 .05 0 0 0 1.5 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: re-grain 0.9s steps(6) infinite;
+  }
+  html[data-motion="paused"] .re-grain {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .re-grain {
+      animation: none;
+    }
+  }
+
+  /* The sun: the orange dot from the main site. On the first frame it
+     hangs exactly where the hand-off left it (lib/creative-entry.ts). */
+  .re-sun {
+    position: fixed;
+    z-index: 70;
+    left: max(64px, 16vw);
+    top: max(96px, 20vh);
+    width: clamp(22px, 2.2vw, 34px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: var(--color-sun);
+    box-shadow:
+      0 0 22px 6px rgb(255 150 60 / 0.55),
+      0 0 70px 26px rgb(255 170 90 / 0.22);
+    pointer-events: none;
+  }
+
+  .re-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "zero" 0;
+    letter-spacing: 0.01em;
+  }
+
+  .re-caret {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.15em;
+    margin-left: 1px;
+    translate: 0 0.18em;
+    background: currentColor;
+    animation: re-blink 1.05s steps(1) infinite;
+  }
+  html[data-motion="paused"] .re-caret {
+    animation: none;
+  }
+
+  /* Without JavaScript (or WebGL) everything reads as a quiet page. */
+  html:not(.js) .re-needs-js {
+    display: none;
+  }
+}
+
+@keyframes re-grain {
+  0% { translate: 0 0; }
+  20% { translate: -6% 4%; }
+  40% { translate: 5% -3%; }
+  60% { translate: -3% -6%; }
+  80% { translate: 4% 5%; }
+  100% { translate: 0 0; }
+}
+
+@keyframes re-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* ── Prologue · 14:59 · the subject line ─────────────────────────── */
+@layer components {
+  .re-cover {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: var(--color-paper);
+  }
+  html.js:not([data-prologue]) .re-cover { display: block; }
+
+  .re-prologue {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .re-prologue-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background: var(--color-paper);
+    will-change: transform;
+  }
+  .re-prologue-left { left: 0; }
+  .re-prologue-right { right: 0; }
+  /* The paper's torn-open edges only show once the halves part. */
+  .re-prologue[data-stage="part"] .re-prologue-left { box-shadow: 18px 0 40px -24px rgb(60 35 10 / 0.55); }
+  .re-prologue[data-stage="part"] .re-prologue-right { box-shadow: -18px 0 40px -24px rgb(60 35 10 / 0.55); }
+
+  .re-prologue-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    pointer-events: none;
+  }
+
+  .re-subject {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.9ch;
+    margin: 0;
+    padding-bottom: 14px;
+    font-size: clamp(1.25rem, 2.4vw, 2rem);
+    color: var(--color-ink);
+    transform-origin: top left;
+    white-space: nowrap;
+  }
+  .re-subject-label { color: var(--color-ink-soft); }
+  .re-subject-re { color: var(--color-burnt); }
+  .re-subject-rule {
+    position: absolute;
+    left: -12vw;
+    right: -12vw;
+    bottom: 0;
+    height: 1px;
+    background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+    transform-origin: center;
+  }
+  html[data-entry="direct"] .re-subject-rule { left: -18vw; }
+  .re-sel {
+    background: var(--color-burnt);
+    color: var(--color-paper);
+  }
+
+  .re-prologue-under {
+    min-height: 12.5rem;
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+  }
+  .re-sending {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .re-diff {
+    margin: 0;
+    font-size: clamp(1.05rem, 1.8vw, 1.5rem);
+    line-height: 1.6;
+    animation: re-up 400ms var(--ease-out-quint) both;
+  }
+  .re-diff-del { color: var(--color-diff-del); text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: 0.8; }
+  .re-diff-add { color: var(--color-diff-add); }
+  .re-lines {
+    max-width: 34rem;
+    text-align: center;
+  }
+  .re-line {
+    margin: 0 0 0.55em;
+    font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+    line-height: 1.35;
+    text-wrap: balance;
+    animation: re-up 700ms var(--ease-out-quint) both;
+  }
+  .re-skip {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    translate: -50% 0;
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-soft);
+    animation: re-fade 600ms ease-out both;
+  }
+  html[data-motion="paused"] .re-diff,
+  html[data-motion="paused"] .re-line {
+    animation-name: re-fade;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .re-diff, .re-line { animation-name: re-fade; }
+  }
+}
+
+@keyframes re-up {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes re-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── The frame: what stays on screen all night ───────────────────── */
+@layer components {
+  .re-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out-quint);
+  }
+  .re-frame[data-visible] { opacity: 1; }
+  .re-frame a, .re-frame button, .re-frame [tabindex] { pointer-events: auto; }
+  html:not(.js) .re-frame { display: none; }
+
+  .re-mark {
+    position: absolute;
+    left: clamp(16px, 3vw, 40px);
+    top: clamp(16px, 2.6vw, 32px);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .re-mark-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--color-sun);
+    box-shadow: 0 0 10px 2px rgb(255 150 60 / 0.5);
+  }
+  .re-mark-text { display: inline-block; line-height: 1; }
+
+  .re-controls {
+    position: absolute;
+    right: clamp(16px, 3vw, 40px);
+    top: clamp(14px, 2.4vw, 28px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .re-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-right: 10px;
+    line-height: 1.1;
+  }
+  .re-clock-story { font-size: 1.375rem; letter-spacing: -0.01em; }
+  .re-clock-real { font-size: 0.6875rem; color: var(--color-ink-soft); letter-spacing: 0.04em; }
+
+  .re-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in oklab, var(--color-ink) 35%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-paper) 72%, transparent);
+    backdrop-filter: blur(10px);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 200ms, border-color 200ms, translate 200ms var(--ease-out-quint);
+  }
+  .re-chip:hover { border-color: var(--color-ink); translate: 0 -1px; }
+  .re-chip:active { translate: 0 0; scale: 0.97; }
+  .re-chip-ink { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+  .re-chip-ink:hover { background: #4a3020; }
+
+  .re-rail {
+    position: absolute;
+    left: clamp(24px, 8vw, 120px);
+    right: clamp(24px, 8vw, 120px);
+    bottom: clamp(18px, 2.4vw, 30px);
+    height: 28px;
+  }
+  .re-rail-sky {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #f4ecde 0%, #efd9ae 12.5%, #c8692a 25%, #1f2c4f 37.5%, #141b36 50%, #0f0f22 62.5%, #1d1740 75%, #3a4a7a 87.5%, #f2c8a0 100%);
+    box-shadow: inset 0 0 0 1px rgb(43 26 14 / 0.15);
+  }
+  .re-rail-ticks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+  .re-rail-ticks li { position: absolute; top: 0; translate: -50% 0; }
+  .re-tick {
+    position: relative;
+    display: block;
+    width: 24px;
+    height: 28px;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .re-tick::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 1px;
+    height: 14px;
+    background: var(--color-ink);
+    opacity: 0.6;
+  }
+  .re-tick-off::before { opacity: 0.25; }
+  .re-tick-label {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    translate: -50% 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms, translate 200ms var(--ease-out-quint);
+  }
+  .re-tick:hover .re-tick-label,
+  .re-tick:focus-visible .re-tick-label { opacity: 1; translate: -50% 0; }
+  .re-rail-sun {
+    position: absolute;
+    top: 9px;
+    width: 10px;
+    height: 10px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--color-sun);
+    box-shadow: 0 0 10px 3px rgb(255 150 60 / 0.55);
+    transition: left 120ms linear;
+  }
+
+  /* Over the room the frame turns to light ink on smoked glass. */
+  html[data-room] .re-mark,
+  html[data-room] .re-clock { color: var(--color-paper); text-shadow: 0 1px 12px rgb(20 10 4 / 0.55); }
+  html[data-room] .re-clock-real { color: color-mix(in oklab, var(--color-paper) 75%, transparent); }
+  html[data-room] .re-chip {
+    color: var(--color-paper);
+    background: rgb(24 14 8 / 0.34);
+    border-color: rgb(244 236 222 / 0.32);
+  }
+  html[data-room] .re-chip:hover { border-color: var(--color-paper); }
+  html[data-room] .re-chip-ink { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-paper); }
+  html[data-room] .re-chip-ink:hover { background: #fff8ec; }
+  html[data-room] .re-tick { color: var(--color-paper); }
+  html[data-room] .re-tick::before { background: var(--color-paper); }
+  html[data-room] .re-tick-label { background: var(--color-paper); color: var(--color-ink); }
+
+  @media (max-width: 1099px) {
+    .re-clock-real { display: none; }
+    .re-chip { padding: 0 11px; }
+  }
+  .re-chip { white-space: nowrap; }
+  @media (max-width: 767px) {
+    .re-clock { display: none; }
+    .re-rail { display: none; }
+    /* Phones: the mark keeps the top row; the controls sit just below it. */
+    .re-controls {
+      top: 62px;
+      left: clamp(16px, 3vw, 40px);
+      right: auto;
+      gap: 6px;
+    }
+    .re-chip { min-height: 36px; padding: 0 11px; font-size: 0.6875rem; }
+  }
+}
+
+/* ── The room and the story ───────────────────────────────────────── */
+@layer components {
+  .re-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    display: block;
+    z-index: 0;
+  }
+  /* Without WebGL: the same room's mood in two gradients, a warm window
+     glow over dusky plaster, dark enough for the cream type. */
+  .re-flat {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(38% 46% at 24% 30%, rgb(255 196 120 / 0.85), rgb(255 170 90 / 0.18) 60%, transparent 75%),
+      radial-gradient(70% 60% at 78% 42%, rgb(240 170 100 / 0.28), transparent 70%),
+      linear-gradient(180deg, #6e4a2c 0%, #4a2f1a 60%, #2e1b0d 100%);
+  }
+
+  .re-main {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* The prologue's words, for screen readers and for no JavaScript. With
+     JavaScript the animated prologue shows them instead. */
+  .re-prologue-text {
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 18vh 24px 10vh;
+    font-size: 1.375rem;
+    line-height: 1.45;
+  }
+  html.js .re-prologue-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .re-chapter-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 18px;
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.6vw, 4.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .re-chapter-kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .re-chapter-sub {
+    font-style: italic;
+    font-size: 0.42em;
+    letter-spacing: 0;
+    color: var(--color-ink-soft);
+  }
+
+  .re-reply { position: relative; }
+  /* A soft dusk at the bottom of the screen so the words always read. */
+  html.js[data-room] .re-reply::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62vh;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(28 15 6 / 0.82) 0%, rgb(28 15 6 / 0.5) 38%, rgb(28 15 6 / 0) 100%);
+  }
+  .re-beat {
+    position: relative;
+    min-height: 100lvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 22px;
+    padding: 0 clamp(20px, 6vw, 96px) max(15vh, 96px);
+  }
+  .re-beat-copy {
+    max-width: min(36rem, 88vw);
+    font-size: clamp(1.35rem, 2.15vw, 1.85rem);
+    line-height: 1.36;
+    text-wrap: pretty;
+  }
+  html.js[data-room] .re-beat-copy {
+    color: var(--color-paper);
+    text-shadow: 0 1px 18px rgb(20 10 4 / 0.6);
+  }
+  html.js[data-room] .re-beat-copy .re-chapter-kicker,
+  html.js[data-room] .re-beat-copy .re-chapter-sub { color: color-mix(in oklab, var(--color-paper) 72%, transparent); }
+  .re-beat-copy p { margin: 0; }
+  .re-beat-copy p + p { margin-top: 0.5em; }
+  .re-beat[data-kind="asks"] .re-beat-copy {
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .re-beat[data-kind="asks"] .re-beat-copy p::before { content: "› "; }
+  .re-beat[data-kind="big"] .re-beat-copy {
+    font-size: clamp(2.6rem, 6.4vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  .re-beat[data-kind="asks"] .re-beat-copy p::before { color: var(--color-sun); }
+
+  /* With JavaScript, each beat's words hold still at the bottom of the
+     screen and crossfade as you scroll; the sections are only the clock's
+     track. Without it, they're ordinary paragraphs in reading order. */
+  html.js .re-beat .re-beat-copy {
+    position: fixed;
+    left: clamp(20px, 6vw, 96px);
+    bottom: max(13vh, 92px);
+    pointer-events: none;
+  }
+  html.js .re-beat .re-clocks {
+    position: fixed;
+    left: clamp(20px, 6vw, 96px);
+    bottom: calc(max(13vh, 92px) + 12.5rem);
+  }
+  html.js .re-beat .re-beat-copy,
+  html.js .re-beat .re-clocks {
+    opacity: 0;
+    translate: 0 16px;
+    transition: opacity 600ms var(--ease-out-quint), translate 900ms var(--ease-out-quint);
+  }
+  html.js .re-beat[data-active] .re-beat-copy,
+  html.js .re-beat[data-active] .re-clocks {
+    opacity: 1;
+    translate: 0 0;
+  }
+  html[data-motion="paused"] .re-beat .re-beat-copy,
+  html[data-motion="paused"] .re-beat .re-clocks { translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .re-beat .re-beat-copy, html.js .re-beat .re-clocks { translate: 0 0; }
+  }
+
+  .re-clocks { display: flex; gap: 18px; }
+  .re-dial {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 14px 10px;
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--color-paper) 80%, transparent);
+    backdrop-filter: blur(14px);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .re-dial-face { width: 84px; height: 84px; }
+  .re-dial-ring { fill: #fbf5ea; stroke: var(--color-ink); stroke-width: 1.5; }
+  .re-dial-tick { stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; }
+  .re-dial-hand { stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; }
+  .re-dial-min { stroke-width: 2; }
+  .re-dial-pin { fill: var(--color-burnt); }
+  .re-dial[data-dark] { background: rgb(22 24 44 / 0.86); color: #c9cce0; }
+  .re-dial[data-dark] .re-dial-ring { fill: #12142a; stroke: #3a3f66; }
+  .re-dial[data-dark] .re-dial-tick,
+  .re-dial[data-dark] .re-dial-hand { stroke: #8f95c4; }
+  .re-dial[data-dark] .re-dial-pin { fill: #8f95c4; }
+
+  .re-continued {
+    min-height: 70lvh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 18px;
+    padding: 0 clamp(20px, 6vw, 96px) 18vh;
+  }
+  .re-continued-line {
+    max-width: 30rem;
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.38;
+  }
+  html.js[data-room] .re-continued { color: var(--color-paper); text-shadow: 0 1px 18px rgb(20 10 4 / 0.6); }
+  html.js[data-room] .re-continued .re-chapter-kicker { color: color-mix(in oklab, var(--color-paper) 72%, transparent); }
+}
+
+/* Phones: smaller dials, so the room stays in view. */
+@media (max-width: 767px) {
+  .re-clocks { gap: 10px; }
+  .re-dial { padding: 8px 8px 6px; gap: 4px; font-size: 0.5625rem; border-radius: 12px; }
+  .re-dial-face { width: 52px; height: 52px; }
+  html.js .re-beat .re-clocks { bottom: calc(max(13vh, 92px) + 10.5rem); }
+}
+
+.re-skip-touch { display: none; }
+@media (pointer: coarse) {
+  .re-skip-keys { display: none; }
+  .re-skip-touch { display: inline; }
+}
