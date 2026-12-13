@@ -92,6 +92,7 @@ export function buildMachine() {
     chrome = finish("#aaa49a", 0.35, 0.92);
   const amber = new MeshBasicMaterial({ color: "#ffbb49" });
   const screen = phosphor();
+  const sketch = { value: 0 };
 
   function part(group: Group, geometry: BufferGeometry, material: Material, pos: Point) {
     const mesh = new Mesh(geometry, material);
@@ -267,5 +268,8 @@ export function buildMachine() {
   box(face, orange, [0.242, 0.228, 0.107], [1.197, -1.033, 1.219], 0.044);
   box(face, ivory, [0.025, 0.099, 0.009], [1.197, -1.032, 1.273]);
   for (const assembly of [shell, board, face, plug, antenna]) batch(assembly);
-  return { rig, lead, shell, board, face, display, screen };
+  rig.traverse((node) => {
+    if (node instanceof Mesh && node.material.uniforms?.sketch) node.material.uniforms.sketch = sketch;
+  });
+  return { rig, lead, shell, board, face, display, screen, sketch };
 }

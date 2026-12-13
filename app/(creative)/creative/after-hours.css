@@ -65,6 +65,9 @@ a:focus-visible {
   --x: 50%;
   --intro: 1;
   --night: 0;
+  --lab: 0;
+  --about: 0;
+  --process: 0;
   --progress: 0;
   position: fixed;
   inset: 0;
@@ -459,7 +462,7 @@ nav button {
   content: "";
   display: block;
   height: 100%;
-  width: calc(20% + var(--progress) * 80%);
+  width: calc(var(--progress) * 100%);
   background: #fff5d9;
 }
 dialog {
@@ -509,7 +512,7 @@ dialog::backdrop {
   gap: 0.32em;
   justify-content: flex-start;
   align-items: flex-start;
-  font-size: min(12vw, 8svh, 78px);
+  font-size: min(11vw, 6svh, 65px);
 }
 .jump small {
   font: 500 0.24em/1 var(--mono);
@@ -786,5 +789,182 @@ dialog::backdrop {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+.twilight,
+.lab-light,
+.draft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.twilight {
+  opacity: var(--about);
+  background: radial-gradient(ellipse at 27% 97%, #fc7035 1%, #963229 30%, #561b23 60%, #290e1c);
+  transition: filter 0.45s;
+}
+.twilight svg {
+  mask-image: radial-gradient(ellipse at 25% 50%, black, transparent 86%);
+}
+.variants {
+  display: grid;
+}
+.variants span {
+  grid-area: 1/1;
+}
+.variants [aria-hidden="true"] {
+  visibility: hidden;
+}
+[data-shift="day"] .twilight {
+  filter: opacity(0);
+}
+.draft {
+  background:
+    linear-gradient(#f7bc761c 1px, transparent 1px) 50% 50%/32px 32px,
+    linear-gradient(90deg, #f7bc761c 1px, transparent 1px) 50% 50%/32px 32px,
+    radial-gradient(ellipse at 68% 49%, #913819, #46160b);
+  opacity: var(--process);
+  transition: filter 0.55s;
+}
+[data-step="1"] .draft {
+  filter: opacity(0.45);
+}
+[data-step="2"] .draft {
+  filter: opacity(0);
+}
+[data-still="true"] :is(.twilight, .draft, .choices button) {
+  transition: none;
+}
+.lab-light {
+  opacity: var(--lab);
+  background: radial-gradient(ellipse at 26% 58%, #f86922, #a52718 44%, #601111 100%);
+}
+.contours {
+  position: absolute;
+  width: 95%;
+  left: 2.5%;
+  top: 2.5%;
+  color: #ffda98;
+  opacity: calc(var(--lab) * 0.78);
+  mask-image: linear-gradient(to right, black 72%, transparent 100%);
+}
+.choices {
+  display: flex;
+  padding: 4px;
+  border-radius: 40px;
+  border: 1px solid #fff5d996;
+  background: #53180836;
+}
+.choices button {
+  border-radius: 40px;
+  font-size: clamp(14px, 1.1vw, 21px);
+  padding: 0 1.25em;
+  min-height: max(42px, 2.94em);
+  font-weight: 700;
+  gap: 9px;
+  letter-spacing: -0.025em;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.choices button:hover {
+  background: #fff5d92a;
+}
+.choices button[aria-pressed="true"] {
+  background: #fff5d9;
+  color: #35190e;
+}
+.choices svg {
+  width: 1.24em;
+}
+[data-scene="about"] h2,
+[data-scene="lab"] h2 {
+  font-size: min(7.6vw, 15svh);
+  white-space: nowrap;
+}
+[data-scene="lab"] .actions {
+  width: 100%;
+}
+.tuner {
+  width: min(100%, 370px);
+  display: block;
+}
+.tuner span {
+  display: flex;
+  justify-content: space-between;
+  font: 500 14px var(--mono);
+  text-transform: uppercase;
+}
+.tuner input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  cursor: ew-resize;
+  appearance: none;
+  background:
+    repeating-linear-gradient(90deg, #fff5d99e 0 1px, transparent 1px 11.11%) center / calc(100% - 24px) 14px
+      no-repeat,
+    linear-gradient(#fff5d9, #fff5d9) center/100% 2px no-repeat;
+}
+.tuner input::-webkit-slider-thumb {
+  appearance: none;
+  height: 24px;
+  width: 24px;
+  border: 6px solid #fff5d9;
+  background: #ff6327;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px #50150961;
+}
+.tuner input:focus-visible {
+  outline: 2px solid #fff5d9;
+  outline-offset: 4px;
+}
+dialog[open]:not(.gallery) {
+  gap: 1.35svh;
+}
+@media (max-aspect-ratio: 4/5) {
+  .contours {
+    width: 82%;
+    top: 9%;
+    left: 9%;
+    mask-image: none;
+  }
+  .twilight {
+    background-position: center;
+  }
+  [data-scene="about"] h2,
+  [data-scene="lab"] h2 {
+    font-size: min(14vw, 7.8svh);
+  }
+  .tuner {
+    width: min(92%, 360px);
+  }
+}
+@media (max-width: 1000px) {
+  .choices button {
+    padding-inline: 0.82em;
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 4/5) {
+  .choices button {
+    min-height: 34px;
+  }
+  [data-scene] h2 {
+    font-size: min(7.5vw, 11.4svh);
+  }
+  .copy p {
+    font-size: clamp(12px, 3.3svh, 14px);
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+  .machine {
+    --size: min(131vw, calc(60svh + 15svh * var(--intro)));
+    top: calc(32% + 23% * var(--intro));
+  }
+  .contours {
+    width: 76%;
+    left: 12%;
+    top: 12%;
   }
 }

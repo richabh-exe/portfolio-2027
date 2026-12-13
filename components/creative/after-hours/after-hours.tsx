@@ -4,45 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { galleries } from "@/lib/project-galleries";
-import { projects, site } from "@/lib/content";
+import { site, type Project } from "@/lib/content";
+import { defaults, end, shifts, steps, stops } from "./chapters";
+import { Controls, Contours } from "./controls";
 import { ENTRY_KEY, ENTRY_MAX_AGE_MS, RETURN_KEY } from "@/lib/creative-entry";
 import type { Stage } from "./stage";
 import { createSound } from "./sound";
 
-const [kosh, life, poocho] = ["kosh", "life-os", "poocho"].map(
-  (slug) => projects.find((project) => project.slug === slug)!,
-);
-const featuredProjects = [kosh, life, poocho];
-const stops = [
-  { title: "After Hours" },
-  {
-    title: kosh.name,
-    tag: "React component library",
-    text: "When a value jumps or a row moves, where should your eye go? I built Kosh to make those changes easy to follow.",
-    href: kosh.link!.href,
-    action: "Explore Kosh UI",
-  },
-  {
-    title: life.name,
-    tag: "Personal software",
-    text: "My journal, goals and contacts live in one database. I can ask an AI assistant to sort my notes, but only I can delete them.",
-  },
-  {
-    title: poocho.name,
-    tag: "Anonymous Q&A",
-    text: "Inspired by folded notes passed around Indian classrooms. Ask a creator a question in Hindi or English and get the answer as a shareable story.",
-    href: poocho.link!.href,
-    action: "Try Poocho",
-  },
-  {
-    title: "Say hello",
-    tag: "Get in touch",
-    text: "I’m Rishabh, a creative developer in Lucknow. I write proposals by day and build for the web after hours. What are you working on?",
-    href: "mailto:" + site.email,
-    action: site.email,
-  },
-];
-const end = stops.length - 1;
 const clock = new Intl.DateTimeFormat("en-US", {
   timeZone: site.location.timeZone,
   hour: "2-digit",
@@ -81,7 +49,8 @@ export function AfterHours() {
   const sound = useRef<ReturnType<typeof createSound> | null>(null);
   const [audio, setAudio] = useState(false);
   const gallery = useRef<HTMLDialogElement>(null);
-  const [project, setProject] = useState<typeof kosh>();
+  const [project, setProject] = useState<Project>();
+  const [settings, setSettings] = useState(defaults);
   const [active, setActive] = useState(0);
   const [time, setTime] = useState("");
   const [paused, setPaused] = useState(false);
@@ -194,13 +163,16 @@ export function AfterHours() {
       const floor = Math.min(end - 1, Math.floor(p));
       const f = still ? index - floor : p - floor;
       const t = f * f * (3 - 2 * f);
-      const xs = [50, 70, 28, 71, 72];
-      const x = xs[floor] + (xs[floor + 1] - xs[floor]) * t;
+      const x = stops[floor].x + (stops[floor + 1].x - stops[floor].x) * t;
+      const chapter = stops[index].id;
+      const strength = 1 - Math.abs((still ? index : p) - index) * 2;
+      for (const id of ["about", "process", "lab"])
+        root.style.setProperty("--" + id, String(chapter === id ? strength : 0));
       const intro = Math.max(0, 1 - (still ? index : p) * 2.25);
       root.style.setProperty("--x", x + "%");
       root.style.setProperty("--intro", String(intro));
       root.style.setProperty("--night", String(Math.sin((p / end) * Math.PI * 0.84)));
-      root.style.setProperty("--progress", String(p / end));
+      root.style.setProperty("--progress", String((p + 1) / stops.length));
       chapters.forEach((chapter, i) => {
         const offset = (still ? index : p) - i - 1;
         chapter.style.opacity = String(Math.max(0, 1 - Math.abs(offset) * 2.25));
@@ -232,8 +204,12 @@ export function AfterHours() {
     };
   }, [still, ready, project]);
 
-  function openGallery(index: number) {
-    setProject(featuredProjects[index]);
+  useEffect(() => {
+    sceneRef.current?.configure(settings);
+  }, [settings, ready]);
+
+  function openGallery(item: Project) {
+    setProject(item);
     gallery.current?.showModal();
   }
 
@@ -248,6 +224,7 @@ export function AfterHours() {
         gallery.current?.open
       )
         return;
+      if (event.target instanceof HTMLInputElement) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       const target = Math.max(0, Math.min(end, active + (event.key === "ArrowRight" ? 1 : -1)));
@@ -279,7 +256,29 @@ export function AfterHours() {
 
   return (
     <main>
-      <div className="studio" ref={stage} data-still={still} data-ready={ready}>
+      <div
+        className="studio"
+        ref={stage}
+        data-still={still}
+        data-ready={ready}
+        data-shift={settings.night ? "night" : "day"}
+        data-step={settings.step}
+      >
+        <div className="twilight" aria-hidden="true">
+          <svg width="100%" height="100%" fill="#ffe9bc">
+            {Array.from({ length: 108 }, (_, i) => (
+              <circle
+                key={i}
+                cx={((i * i * 101 + 41 * i + 19) % 997) / 10 + "%"}
+                cy={((i * i * 47 + 19 * i + 25) % 991) / 10 + "%"}
+                r={0.45 + (i % 8) * 0.15}
+                opacity={0.3 + (i % 5) * 0.14}
+              />
+            ))}
+          </svg>
+        </div>
+        <div className="draft" aria-hidden="true" />
+        <div className="lab-light" aria-hidden="true" />
         <header>
           <Link
             className="brand"
@@ -332,30 +331,46 @@ export function AfterHours() {
           </div>
         </div>
         <div className="machine" aria-hidden="true">
+          {stops[active].id === "lab" && <Contours petals={settings.petals} />}
           <div className="shadow" />
           <div className="poster" />
           <canvas ref={canvas} />
           <div className="handle" ref={handle} />
         </div>
-        {stops.slice(1).map(({ title, tag, text, href, action }, i) => (
+        {stops.slice(1).map(({ id, title, tag, text, href, action, project: item, x }, i) => (
           <section
-            key={title}
+            key={id}
+            data-scene={id}
             aria-hidden={active !== i + 1}
-            className={`copy ${i === 1 ? "right" : ""}`}
+            className={`copy ${x < 50 ? "right" : ""}`}
             inert={active !== i + 1}
             aria-label={title}
           >
             <div className="tag">{tag}</div>
             <h2>{title}</h2>
-            <p>{text}</p>
+            {id === "about" || id === "process" ? (
+              <p className="variants" aria-live="polite">
+                {(id === "about" ? shifts : steps).map((line, n) => (
+                  <span
+                    key={line}
+                    aria-hidden={n !== (id === "about" ? Number(settings.night) : settings.step)}
+                  >
+                    {line}
+                  </span>
+                ))}
+              </p>
+            ) : (
+              <p>{text}</p>
+            )}
             <div className="actions">
-              {i < 3 && (
-                <button className="cta" aria-haspopup="dialog" onClick={() => openGallery(i)}>
+              <Controls id={id} settings={settings} onChange={setSettings} />
+              {item && (
+                <button className="cta" aria-haspopup="dialog" onClick={() => openGallery(item)}>
                   View screens <Arrow />
                 </button>
               )}
               {href && (
-                <a className={i < 3 ? "live" : "cta"} href={href}>
+                <a className={item ? "live" : "cta"} href={href}>
                   {action} <Arrow angle={-45} />
                 </a>
               )}
@@ -398,12 +413,12 @@ export function AfterHours() {
         {stops.map((stop, i) => (
           <button
             className="jump"
-            key={stop.title}
+            key={stop.id}
             onClick={() => visit(i)}
             aria-current={active === i ? "step" : undefined}
           >
             <small>0{i + 1}</small>
-            {stop.title}
+            {stop.id === "about" ? "About" : stop.title}
           </button>
         ))}
         <div className="options">

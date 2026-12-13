@@ -33,13 +33,14 @@ export function finish(hex: string, gloss = 0.16, metal = 0) {
       tint: { value: new Color(hex).convertLinearToSRGB() },
       gloss: { value: gloss },
       metal: { value: metal },
+      sketch: { value: 0 },
     },
     vertexShader,
     fragmentShader:
       studio +
       /* glsl */ `
       uniform vec3 tint;
-      uniform float gloss, metal;
+      uniform float gloss, metal, sketch;
       void main() {
         vec3 n = normalize(normalV), v = normalize(eye);
         vec3 r = reflect(-v, n);
@@ -63,6 +64,14 @@ export function finish(hex: string, gloss = 0.16, metal = 0) {
             (.5+.5*sin(10.*r.y + 2.*r.x)) + studio*.8 + rim*.4, metal);
         // Compress the highlights without burning out the ivory.
         col = min(col, .88 + .12*(1.-exp(-max(col-.88,vec3(0.))*8.)));
+        if (sketch>.001) {
+          float outline = smoothstep(.04,.22,length(fwidth(n)));
+          vec3 lines = abs(fract(local*4.+.5)-.5)/max(fwidth(local)*4.,vec3(.001));
+          vec3 ink = (1.-smoothstep(vec3(.1),vec3(.8),lines))*smoothstep(vec3(.0001),vec3(.001),fwidth(local));
+          float grid = max(max(ink.x,ink.y),ink.z);
+          vec3 pencil = vec3(.19,.078,.043)+vec3(1.,.73,.43)*(.19*key+.18*grid+outline+.48*rim);
+          col=mix(col,pencil,sketch);
+        }
         gl_FragColor = vec4(col + grainy * (.055 - metal*.035), 1.);
       }
     `,
@@ -75,6 +84,10 @@ export function phosphor() {
     chapter: { value: 0 },
     gaze: { value: new Vector2() },
     blink: { value: 1 },
+    pattern: { value: 0 },
+    night: { value: 1 },
+    petals: { value: 6 },
+    stepIndex: { value: 0 },
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -82,51 +95,88 @@ export function phosphor() {
     fragmentShader:
       studio +
       /* glsl */ `
-      uniform float time, chapter, blink;
+      uniform float time, chapter, blink, pattern, night, petals, stepIndex;
       uniform vec2 gaze;
       float stroke(float d, float width) {
         return 1.-smoothstep(width-.009,width+.009,abs(d));
       }
       float signal(vec2 p, float mode) {
-        if (mode < .5) {
+        float result=0.;
+        if(mode>6.5 && stepIndex<1.5){
+          if(stepIndex<.5){
+            vec2 q=abs(p);
+            float frame=box(p,vec2(.61,.405),.012)-box(p,vec2(.58,.375),.012);
+            float slots=step(-.25,p.y)*stroke(p.x+.25,.012)*step(p.y,.4);
+            float rows=stroke(p.y+.24,.012)*step(q.x,.6);
+            result = max(frame,max(slots,rows));
+          } else {
+            vec2 q=vec2(abs(p.x)-.43,abs(p.y));
+            float bracket=stroke(q.x+.86*q.y,.038)*step(q.y,.24);
+            result = max(bracket,stroke(p.x-.38*p.y,.037)*step(abs(p.y),.35));
+          }
+        }
+        else if(mode>5.5 && mode<6.5){
+          float angle=atan(p.y,p.x+.00001);
+          float a=petals*angle+time*.85+gaze.x*4.;
+          float wave=length(p)-.39-.15*sin(a);
+          float second=length(p)-.32-.17*sin(a+.9+.45*cos(time));
+          result = max(stroke(wave,.029),stroke(second,.023));
+        }
+        else if(mode>4.5 && mode<5.5){
+          vec2 q=p-vec2(-.07,.01);
+          if(night>.5){
+            float moon=(1.-smoothstep(.416,.432,length(q)))*smoothstep(.37,.389,length(q-vec2(.18,.12)));
+            vec2 a=abs(p-vec2(.37,.33+.025*cos(time)));
+            vec2 b=abs(p-vec2(.48,-.075));
+            float stars=min(sqrt(a.x)+sqrt(a.y),1.44*(sqrt(b.x)+sqrt(b.y)));
+            result = max(moon,1.-smoothstep(.39,.412,stars));
+          } else {
+            float rays=abs(sin(6.*atan(p.y,p.x+.00001)+time*.42))*length(p);
+            result = max(1.-smoothstep(.26,.28,length(p)),stroke(rays,.145)*stroke(length(p)-.445,.091));
+          }
+        }
+        else if (mode < .5 || mode>6.5) {
           p -= gaze;
           vec2 e = vec2(abs(p.x)-.295, p.y-.14);
           float eyes = length(vec2(e.x, max(abs(e.y) - .092*blink,0.)));
           float smile = length(vec2(max(abs(p.x)-.31,0.), p.y+.32-.14*pow(min(abs(p.x)/.31,1.),2.)));
-          return max(stroke(eyes,.062*blink+.014),stroke(smile,.038));
+          result = max(stroke(eyes,.062*blink+.014),stroke(smile,.038));
         }
-        if (mode < 1.5) {
+        else if (mode < 1.5) {
           float id = floor(p.x*8.+.5);
           float h = .28+.16*sin(id*.82+time*2.+gaze.x*17.)+.09*cos(id*1.3-time*3.);
-          return box(vec2(p.x-id/8.,p.y),vec2(.039,h),.008)*step(abs(id),5.);
+          result = box(vec2(p.x-id/8.,p.y),vec2(.039,h),.008)*step(abs(id),5.);
         }
-        if (mode < 2.5) {
+        else if (mode < 2.5) {
           float rad = .5;
           float d = rad-length(p);
           float z = sqrt(max(0.,rad*rad-dot(p,p)));
           float u = atan(p.x,z) + time*.38+gaze.x*3.;
           float grid = min(abs(sin(u*7.))*z,.44*abs(sin(p.y*19.)));
-          return max(stroke(d,.012),step(0.,d)*stroke(grid,.065));
+          result = max(stroke(d,.012),step(0.,d)*stroke(grid,.065));
         }
-        if (mode < 3.5) {
+        else if (mode < 3.5) {
           vec2 q = p - vec2(0.,.2+.032*sin(time*3.));
           float hook = abs(length(q)-.215);
           if(q.x < 0. && q.y < 0.) hook = 1.;
-          return max(stroke(hook,.055),max(box(p+vec2(0.,.084),vec2(.055,.115),.008),stroke(length(p+vec2(0.,.386)),.074)));
+          result = max(stroke(hook,.055),max(box(p+vec2(0.,.084),vec2(.055,.115),.008),stroke(length(p+vec2(0.,.386)),.074)));
         }
-        p *= 1.+.048*sin(time*4.);
-        p.x = abs(p.x);
-        p.y += .05;
-        float lobes = length(p-vec2(.23,.23))-.305;
-        float point = (p.x-p.y)*.707-.305;
-        return 1.-smoothstep(-.01,.01,p.x+p.y>.46 ? lobes : point);
+        else {
+          p *= 1.+.048*sin(time*4.);
+          p.x = abs(p.x);
+          p.y += .05;
+          float lobes = length(p-vec2(.23,.23))-.305;
+          float point = (p.x-p.y)*.707-.305;
+          result = 1.-smoothstep(-.01,.01,p.x+p.y>.46 ? lobes : point);
+        }
+        return result;
       }
       void main(){
         vec2 p = (st*2.-1.) * vec2(1.,.746);
         vec3 n = normalize(normalV), v = normalize(eye);
         vec3 r = reflect(-v,n);
         float t = fract(chapter);
-        float ch = floor(chapter+.5);
+        float ch = pattern;
         float power = smoothstep(.0,.32,abs(t-.5));
         vec2 coord = p * (1.+.065*dot(p,p));
         coord.y /= .025+.975*power;
