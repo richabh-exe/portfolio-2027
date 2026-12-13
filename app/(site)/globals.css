@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The creative world has its own stylesheet; keep its classes out of this one. */
+@source not "../(creative)";
+@source not "../../components/creative";
 
 /* ──────────────────────────────────────────────────────────────
    Design tokens

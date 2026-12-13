@@ -19,8 +19,10 @@
  *      instead of stalling, and it can't pass 99 until fonts and the page
  *      have loaded.
  *    - Any click, key, wheel or touch skips straight to the reveal.
- *    - Skipped for reduced motion, paused motion, deep links (#contact) and
- *      other pages. Client-side navigation never runs this script.
+ *    - Skipped for reduced motion, paused motion, deep links (#contact),
+ *      other pages, and a return from /creative ("Back to daylight" leaves a
+ *      re:return note). Client-side navigation never runs this script.
+
  *    - Failsafes: a timer reveals after INTRO.maxMs whatever happens, and
  *      globals.css fades the screen on its own after 6.5s even if this
  *      script dies.
@@ -48,10 +50,11 @@ export const INTRO = {
 export const bootScript = `(function(){
 var d=document.documentElement;
 try{
+var back=false;try{back=sessionStorage.getItem("re:return")==="1";if(back)sessionStorage.removeItem("re:return")}catch(_){}
 if(location.hash)d.classList.add("render-all");
 var paused=localStorage.getItem("${MOTION_STORAGE_KEY}")==="paused";
 if(paused)d.dataset.motion="paused";
-if(paused||location.pathname!=="/"||location.hash||!window.matchMedia||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;
+if(paused||back||location.pathname!=="/"||location.hash||!window.matchMedia||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;
 var MIN=${INTRO.minMs},MAX=${INTRO.maxMs},HOLD=${INTRO.holdMs},SPIN=${INTRO.spinMs},CEIL=${INTRO.ceiling};
 d.setAttribute("data-intro","loading");
 if(window.performance&&performance.mark)performance.mark("hero-intro");

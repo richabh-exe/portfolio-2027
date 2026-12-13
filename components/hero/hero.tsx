@@ -1,7 +1,7 @@
 import { Container } from "@/components/container";
 import { ArrowLink } from "@/components/arrow-link";
-import { MotionToggle } from "@/components/motion-toggle";
 import { hero } from "@/lib/content";
+import { CreativePovLink } from "./creative-pov-link";
 import { Facts } from "./facts";
 import { NameMarquee } from "./name-marquee";
 import { RoleRotator } from "./role-rotator";
@@ -14,7 +14,7 @@ export function Hero() {
     <section aria-labelledby="hero-name" className="relative overflow-x-clip pt-5 md:pt-8">
       <Container className="flex items-center justify-between gap-4 pb-3 md:pb-5">
         <p className="label text-ink-muted">{hero.edition}</p>
-        <MotionToggle />
+        <CreativePovLink />
       </Container>
 
       {/* Raised above the loading screen while the loader runs, so the real

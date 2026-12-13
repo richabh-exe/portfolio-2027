@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /**
- * Accent names map onto the colour tokens in app/globals.css.
+ * Accent names map onto the colour tokens in app/(site)/globals.css.
  * Each one has a fill, a text-safe "ink" variant for paper, and an
  * "on" colour for text placed on the fill. All pairs pass WCAG AA.
  */

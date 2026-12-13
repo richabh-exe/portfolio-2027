@@ -6,6 +6,7 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { accentVars, type Accent } from "@/lib/accents";
 import type { NavItem } from "@/lib/content";
 import { AvailableLine } from "@/components/available-line";
+import { MotionToggle } from "@/components/motion-toggle";
 
 const itemAccents: Accent[] = ["lime", "violet", "sky", "orange", "pink"];
 const spring = { type: "spring", stiffness: 520, damping: 34 } as const;
@@ -124,6 +125,11 @@ export function SiteMenu({
               >
                 {email} <span aria-hidden="true">↗</span>
               </a>
+              {/* The site-wide pause for the marquee and the role rotator
+                  (WCAG 2.2.2). It lives here so it's reachable from every page. */}
+              <div className="mt-2">
+                <MotionToggle />
+              </div>
             </div>
           </m.div>
         )}

@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
   // otherwise redirect away before the relay rewrite runs.
   skipTrailingSlashRedirect: true,
   cacheComponents: true,
+  experimental: {
+    // The app has two root layouts ((site) and (creative)), so URLs that
+    // match no route get app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
