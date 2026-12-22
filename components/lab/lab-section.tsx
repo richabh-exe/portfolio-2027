@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CreativeLink } from "@/components/hero/creative-link";
 import { Section } from "@/components/section";
 import { accentVars } from "@/lib/accents";
 import { lab, sections } from "@/lib/content";
@@ -47,7 +48,7 @@ export function LabSection() {
           );
         })}
       </ul>
-      <a className="lab-after-hours" href="/creative">
+      <CreativeLink className="lab-after-hours">
         <span className="label">Three.js · WebGL · Shaders</span>
         <h3>After Hours</h3>
         <p>Step inside my portfolio in 3D. Tune the signal, explore the work and take the monitor apart.</p>
@@ -61,7 +62,7 @@ export function LabSection() {
           sizes="(min-width: 850px) 55vw, 100vw"
           alt=""
         />
-      </a>
+      </CreativeLink>
     </Section>
   );
 }

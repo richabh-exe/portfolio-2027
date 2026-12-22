@@ -26,7 +26,8 @@ p {
 body {
   background: #f4ecde;
 }
-html:has(dialog[open]) {
+html:has(dialog[open]),
+html:has(.studio:not([data-dive="out"])) {
   overflow: hidden;
 }
 a,
@@ -309,16 +310,21 @@ h1 span + span {
   pointer-events: none;
   user-select: none;
 }
-.machine canvas,
+.studio > canvas,
 .poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+.studio > canvas {
+  pointer-events: none;
+  touch-action: none;
+}
 .handle {
   position: absolute;
-  inset: 26% 21%;
+  /* Tall enough to reach the aerial and the disk. */
+  inset: 14% 21% 12%;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   pointer-events: auto;
@@ -330,7 +336,7 @@ h1 span + span {
 [data-ready="true"] .poster {
   display: none;
 }
-[data-ready="false"] canvas {
+[data-ready="false"] > canvas {
   visibility: hidden;
 }
 [data-ready="false"] .poster {
@@ -665,9 +671,17 @@ dialog::backdrop {
     transform: rotate(24deg);
     width: 2.2em;
   }
-  .credit,
-  .audio span + span {
+  .credit {
     display: none;
+  }
+  /* Out of sight, but still the button's name. */
+  .audio .wave + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .audio {
     width: 40px;
@@ -966,5 +980,425 @@ dialog[open]:not(.gallery) {
     width: 76%;
     left: 12%;
     top: 12%;
+  }
+}
+
+/* Lights out. The room drops to embers and the tube does the lighting. */
+.blackout {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at var(--x) 47%, #ff9a2e5c, #e0501c30 24%, transparent 50%),
+    radial-gradient(ellipse at var(--x) 50%, #7d1d0c, #571019 55%, #3c0a1c);
+  transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+[data-lights="off"] .blackout {
+  opacity: 1;
+}
+[data-lights="off"] .shadow {
+  opacity: 0;
+}
+[data-lights="off"] h1 {
+  color: #ff9d4a;
+}
+h1 {
+  transition: color 0.5s;
+}
+.lamp {
+  min-height: 44px;
+  letter-spacing: -0.025em;
+}
+
+/* The hero star's landing. See lib/creative-entry.ts. */
+.guest {
+  display: none;
+}
+[data-entry] .guest {
+  --size: clamp(130px, min(20vw, 34dvh), 320px);
+  display: block;
+  position: absolute;
+  z-index: 3;
+  left: 49.6%;
+  top: 46.2%;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: calc(var(--size) / -2);
+  transform: rotate(12deg);
+  background: center / contain no-repeat url("/spark.webp");
+  pointer-events: none;
+}
+/* If the script never gets to finish the landing, the page opens by itself. */
+[data-entry="star"] .guest {
+  animation: unveil 0.4s 8s reverse forwards;
+}
+[data-entry="open"] .guest {
+  display: none;
+}
+[data-entry] :is(h1 > span, .rays, .drag, header, footer) {
+  opacity: 0;
+  animation: unveil 0.4s 8s forwards;
+}
+[data-entry] :is(.poster, .shadow) {
+  visibility: hidden;
+  animation: reveal 0.4s 8s forwards;
+}
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}
+[data-entry] .studio > canvas {
+  transform-origin: 50% 47%;
+  animation: appear 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+[data-entry="star"] .studio > canvas {
+  opacity: 0;
+}
+[data-entry="open"] :is(h1 > span, .rays, .drag, header, footer) {
+  animation: unveil 0.5s backwards;
+}
+[data-entry="open"] h1 > span {
+  --from: 34%;
+  animation: slide 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+[data-entry="open"] h1 > span + span {
+  --from: -34%;
+}
+@keyframes unveil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+/* A handwritten label for whatever the pointer is on. */
+.hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+.hint b {
+  display: block;
+  white-space: nowrap;
+  font:
+    600 clamp(23px, 1.9vw, 34px) / 1 var(--note),
+    cursive;
+  padding: 0.24em 0.55em 0.3em;
+  color: #391e12;
+  background: #ffd25c;
+  border-radius: 0.35em;
+  transform: translate(-50%, calc(-100% - 20px)) rotate(-4deg);
+}
+.hint[data-on="true"] {
+  opacity: 1;
+}
+
+/* Through the glass. */
+.studio :is(header, footer, .copy, .splash) {
+  transition: filter 0.3s;
+}
+.studio:not([data-dive="out"]) :is(header, footer, .copy, .splash, .drag) {
+  filter: opacity(0);
+}
+.studio:not([data-dive="out"]) .handle {
+  pointer-events: none;
+}
+.studio[data-dive="in"] > canvas {
+  pointer-events: auto;
+}
+[data-still="true"][data-dive="in"] > canvas {
+  animation: arrive 0.3s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.inside {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  --ground: #1c2cae;
+  --pop: #ffd43b;
+  --on-pop: #14195c;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.inside[data-open="true"] {
+  opacity: 1;
+}
+.inside > * {
+  position: absolute;
+  margin: 0;
+}
+/* Keeps the words readable whatever drifts behind them. */
+.inside::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 78%, transparent));
+}
+.inside :is(button, a) {
+  pointer-events: auto;
+}
+.inside[data-world="wall"] {
+  --ground: #a62708;
+  --pop: #ffd25c;
+  --on-pop: #391e12;
+}
+.inside[data-world="wall"]::before {
+  inset: 0;
+  height: auto;
+  background:
+    radial-gradient(ellipse 46% 40% at 0 100%, #a62708 20%, transparent),
+    linear-gradient(#a6270880, transparent 16%, transparent 74%, #a62708d0);
+}
+.inside[data-world="kosh"]::before {
+  inset: 0;
+  height: auto;
+  background: linear-gradient(#dcee4ecc, transparent 17%, transparent 77%, #dcee4eb8);
+}
+@media (min-aspect-ratio: 4/5) and (min-height: 500px) {
+  .inside[data-world="kosh"]::before {
+    background:
+      radial-gradient(ellipse 44% 30% at 0 100%, #dcee4e 34%, transparent),
+      radial-gradient(ellipse 24% 24% at 100% 100%, #dcee4e 34%, transparent),
+      linear-gradient(#dcee4ecc, transparent 17%, transparent 77%, #dcee4eb8);
+  }
+}
+.inside[data-world="kosh"] {
+  --ground: #dcee4e;
+  --pop: #dc2c04;
+  --on-pop: #fff;
+  color: #26320a;
+}
+.inside[data-world="life"] {
+  --ground: #06402b;
+  --pop: #fff0d2;
+  --on-pop: #123524;
+}
+.inside[data-world="life"]::before {
+  inset: 0;
+  height: auto;
+  background:
+    radial-gradient(ellipse 48% 47% at 0 100%, #06402b 25%, transparent),
+    linear-gradient(#06402bb8, transparent 17%, transparent 70%, #06402bd0);
+}
+.said {
+  left: var(--pad);
+  bottom: var(--bar);
+  max-width: 24ch;
+  font-size: clamp(17px, 1.5vw, 28px);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  opacity: 0;
+}
+.said[data-on="true"] {
+  opacity: 1;
+}
+.pin {
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.pin[data-on="true"] {
+  opacity: 1;
+}
+.pin > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.3em 0.36em 0.3em 0.55em;
+  border-radius: 0.36em;
+  background: #fffbe9;
+  color: #26320a;
+  font-size: clamp(28px, 2.9vw, 56px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0.35em 1em -0.3em #4a5a00a8;
+}
+.pin i {
+  font: 600 0.4em/1 var(--mono);
+  letter-spacing: -0.02em;
+  padding: 0.5em 0.6em;
+  border-radius: 0.5em;
+  color: #fff;
+  background: #d92a05;
+}
+.where {
+  left: var(--pad);
+  top: var(--bar);
+  font:
+    400 clamp(30px, 3.1vw, 62px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.climb {
+  right: var(--pad);
+  top: var(--bar);
+  font-size: clamp(14px, 1.04vw, 19px);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--ground) 62%, transparent);
+}
+.climb kbd {
+  font: 500 0.78em/1 var(--mono);
+  opacity: 0.8;
+}
+.hint-line {
+  left: var(--pad);
+  bottom: var(--bar);
+  max-width: 25ch;
+  font-size: clamp(17px, 1.5vw, 28px);
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  transition: opacity 0.4s;
+}
+.hint-line[data-gone="true"] {
+  opacity: 0;
+}
+.acts {
+  left: 50%;
+  bottom: var(--bar);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.act {
+  display: inline-flex;
+  align-items: center;
+  height: clamp(50px, 3.9vw, 74px);
+  padding: 0 1.5em;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--on-pop);
+  background: var(--pop);
+  transition: scale 0.16s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.act[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.act:active {
+  scale: 0.96;
+}
+.quiet {
+  color: inherit;
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.tally {
+  right: var(--pad);
+  bottom: calc(var(--bar) + 1em);
+  font: 500 clamp(12px, 0.92vw, 16px) var(--mono);
+  text-transform: uppercase;
+}
+.aside {
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  padding: 0.5em 1em 0.55em;
+  border-radius: 1.2em;
+  background: var(--on-pop);
+  white-space: nowrap;
+  font-size: clamp(18px, 1.7vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+@media (max-aspect-ratio: 4/5) {
+  .inside[data-world="life"]::before {
+    background: linear-gradient(#06402b 9%, #06402bd9 17%, transparent 29%, transparent 74%, #06402bd0);
+  }
+  .lamp {
+    display: none;
+  }
+  .hint-line,
+  .said {
+    bottom: auto;
+    top: calc(var(--bar) + 66px);
+    font-size: 17px;
+    max-width: 30ch;
+  }
+  .climb kbd {
+    display: none;
+  }
+  .inside[data-world="wall"]:has(.said[data-on="true"])::before {
+    background: linear-gradient(#a62708 9%, #a62708d9 19%, transparent 30%, transparent 74%, #a62708d0);
+  }
+  .acts {
+    bottom: calc(var(--bar) + 30px);
+    width: calc(100% - 2 * var(--pad));
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+  }
+  .act {
+    padding: 0 0.95em;
+  }
+  .tally {
+    right: 0;
+    left: 0;
+    bottom: var(--bar);
+    text-align: center;
+  }
+  .aside {
+    white-space: normal;
+    width: 80%;
+    text-align: center;
+  }
+}
+/* A phone on its side: no room beside the buttons, so the words go up top. */
+@media (max-height: 540px) and (min-aspect-ratio: 4/5) {
+  .hint-line,
+  .said {
+    bottom: auto;
+    top: 52px;
+    max-width: 30ch;
+    font-size: 15px;
+  }
+  .act {
+    height: 44px;
+  }
+  .inside:is([data-world="wall"], [data-world="life"])::before {
+    background:
+      radial-gradient(ellipse 56% 74% at 0 0, var(--ground) 34%, transparent),
+      linear-gradient(transparent 68%, color-mix(in srgb, var(--ground) 82%, transparent));
   }
 }

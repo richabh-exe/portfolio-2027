@@ -16,7 +16,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { finish, phosphor } from "./materials";
+import { finish, phosphor, setTint } from "./materials";
 
 type Point = [number, number, number];
 type Profile = [width: number, height: number, radius: number, depth: number];
@@ -93,6 +93,8 @@ export function buildMachine() {
   const amber = new MeshBasicMaterial({ color: "#ffbb49" });
   const screen = phosphor();
   const sketch = { value: 0 };
+  // 0 with the room lights on, 1 when the power key has put them out.
+  const dark = { value: 0 };
 
   function part(group: Group, geometry: BufferGeometry, material: Material, pos: Point) {
     const mesh = new Mesh(geometry, material);
@@ -245,7 +247,7 @@ export function buildMachine() {
     const s = 1 - i / 32;
     glass.push([2.59 * s, 1.81 * s, 0.238 * s, 1.39 - 0.195 * s * s]);
   }
-  part(display, bezel(glass), screen.material, center);
+  const pane = part(display, bezel(glass), screen.material, center);
   box(display, inset, [2.61, 1.85, 0.065], [0, 0.218, 1.161], 0.032);
 
   // The lower strip carries a maker's mark, disk slot, lamp and power key.
@@ -265,11 +267,63 @@ export function buildMachine() {
   disc(face, rubber, 0.052, 0.027, [0.918, -1.035, 1.186]);
   disc(face, amber, 0.035, 0.031, [0.918, -1.035, 1.191]);
   box(face, rubber, [0.295, 0.285, 0.056], [1.197, -1.035, 1.191], 0.028);
-  box(face, orange, [0.242, 0.228, 0.107], [1.197, -1.033, 1.219], 0.044);
-  box(face, ivory, [0.025, 0.099, 0.009], [1.197, -1.032, 1.273]);
+  // The key rocks on its own pivot, so it can't be merged into the face.
+  const power = new Group();
+  power.position.set(1.197, -1.033, 1.219);
+  face.add(power);
+  box(power, orange, [0.242, 0.228, 0.107], [0, 0, 0], 0.044);
+  box(power, ivory, [0.025, 0.099, 0.009], [0, 0.001, 0.054]);
+
+  // One floppy, re-labelled for whichever project is on screen.
+  const disk = new Group();
+  face.add(disk);
+  const plastic = finish("#2f45e0", 0.2);
+  box(disk, plastic, [0.92, 0.052, 0.92], [0, 0, 0], 0.024);
+  box(disk, chrome, [0.4, 0.06, 0.25], [-0.04, 0, -0.33], 0.012);
+  box(disk, inset, [0.1, 0.064, 0.17], [0.045, 0, -0.33], 0.008);
+  box(disk, inset, [0.07, 0.056, 0.07], [0.39, 0, 0.39], 0.008);
+  const sleeve = document.createElement("canvas");
+  sleeve.width = 640;
+  sleeve.height = 448;
+  const sleeveMap = new CanvasTexture(sleeve);
+  sleeveMap.colorSpace = SRGBColorSpace;
+  sleeveMap.anisotropy = 8;
+  const paper = new MeshBasicMaterial({ map: sleeveMap });
+  const sticker = part(
+    disk,
+    new PlaneGeometry(0.7, 0.49),
+    paper,
+    [0, 0.028, 0.16],
+  );
+  sticker.rotation.x = -Math.PI / 2;
+  function label(name: string, hex: string, family: string) {
+    setTint(plastic, hex);
+    const ctx = sleeve.getContext("2d")!;
+    ctx.fillStyle = "#fff5d9";
+    ctx.fillRect(0, 0, 640, 448);
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, 640, 92);
+    ctx.fillStyle = "#32261e33";
+    for (let y = 356; y < 440; y += 34) ctx.fillRect(36, y, 568, 4);
+    ctx.fillStyle = "#32261e";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `400 196px ${family}, Impact, sans-serif`;
+    ctx.fillText(name.toUpperCase(), 34, 306, 572);
+    sleeveMap.needsUpdate = true;
+  }
+
+  // Generous, invisible targets: the real parts are only a few pixels wide.
+  const ghost = new MeshBasicMaterial({ visible: false });
+  box(power, ghost, [0.46, 0.44, 0.2], [0, 0, 0.02]);
+  part(antenna, new SphereGeometry(0.34, 10, 8), ghost, [0, 0.98, 0]);
+  part(antenna, new CylinderGeometry(0.17, 0.17, 1, 8), ghost, [0, 0.5, 0]);
+  box(disk, ghost, [1.05, 0.26, 1.05], [0, 0, 0]);
+
   for (const assembly of [shell, board, face, plug, antenna]) batch(assembly);
   rig.traverse((node) => {
-    if (node instanceof Mesh && node.material.uniforms?.sketch) node.material.uniforms.sketch = sketch;
+    if (!(node instanceof Mesh) || !node.material.uniforms?.sketch) return;
+    node.material.uniforms.sketch = sketch;
+    node.material.uniforms.dark = dark;
   });
-  return { rig, lead, shell, board, face, display, screen, sketch };
+  return { rig, lead, shell, board, face, display, screen, sketch, dark, antenna, power, disk, pane, paper, label };
 }

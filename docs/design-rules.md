@@ -42,6 +42,10 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
   (650ms ease-out, from 180ms, 110ms apart), stickers follow (from 700ms). Any input skips
   it; it never runs for reduced motion, paused motion, deep links or other pages. Timing
   lives in `INTRO` in `lib/boot-script.ts`.
+- The wandering star (built 2026-12-22, awaiting the owner's decision) is a deliberate exception
+  to restrained motion: it leaps between section headings, naps when nothing happens and jumps
+  into the computer on the way to /creative. It never covers a control, the hero at rest is
+  unchanged, and it is off for reduced and paused motion.
 - Easing: enters/exits `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-out-quint`); playful lifts
   `--ease-spring` (linear() spring, ~9% overshoot); constant motion (marquees) linear.
   Never ease-in on UI. Never `transition: all`: name the properties.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useStill } from "@/lib/use-still";
+import { StarSvg } from "./star-svg";
 
 export function NameMarquee({ name, id }: { name: string; id: string }) {
   const grip = useRef<HTMLButtonElement>(null);
@@ -117,20 +118,7 @@ export function NameMarquee({ name, id }: { name: string; id: string }) {
         }}
       >
         <span className="spark-body" ref={spark}>
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <image href="/spark.webp" width="100" height="100" />
-            <g ref={eyes} className="spark-face" fill="#241407">
-              <ellipse cx="43" cy="44" rx="3.25" ry="7.1" />
-              <ellipse cx="58" cy="44" rx="3.25" ry="7.1" />
-              <path
-                d="M37 55 Q49 74 64 55"
-                stroke="#241407"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </g>
-          </svg>
+          <StarSvg eyes={eyes} />
         </span>
       </button>
     </div>

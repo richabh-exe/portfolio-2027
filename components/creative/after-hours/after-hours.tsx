@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { galleries } from "@/lib/project-galleries";
 import { site, type Project } from "@/lib/content";
 import { defaults, end, shifts, steps, stops } from "./chapters";
 import { Controls, Contours } from "./controls";
-import { ENTRY_KEY, ENTRY_MAX_AGE_MS, RETURN_KEY } from "@/lib/creative-entry";
-import type { Stage } from "./stage";
-import { createSound } from "./sound";
+import { RETURN_KEY } from "@/lib/creative-entry";
+import { Inside } from "./inside";
+import type { Part, Stage, StageEvents } from "./stage";
+import { createSound, type Effect } from "./sound";
+import type { Pin, WorldNote } from "./worlds/world";
 
 const clock = new Intl.DateTimeFormat("en-US", {
   timeZone: site.location.timeZone,
@@ -58,6 +60,18 @@ export function AfterHours() {
   const [ready, setReady] = useState(false);
   const still = paused || reduced;
   const sceneRef = useRef<Stage | undefined>(undefined);
+  const machine = useRef<HTMLDivElement>(null);
+  const hintBox = useRef<HTMLSpanElement>(null);
+  const [hint, setHint] = useState("");
+  const [lit, setLit] = useState(true);
+  // The trip through the glass: out, then falling, in, and leaving.
+  const [dive, setDive] = useState<"out" | "falling" | "in" | "leaving">("out");
+  const [note, setNote] = useState<WorldNote>({ text: "" });
+  const [change, setChange] = useState<{ value: number; was: number } | null>(null);
+  const pinned = useRef<HTMLDivElement>(null);
+  const away = dive !== "out";
+  const room = stops[active].world ?? (stops[active].wall ? "wall" : undefined);
+  const events = useRef<Omit<StageEvents, "world"> & { onPin: (pin: Pin) => void }>(null);
   const position = useRef(0);
 
   useEffect(() => {
@@ -71,17 +85,6 @@ export function AfterHours() {
       sync();
       try {
         setPaused(localStorage.getItem("motion") === "paused");
-        const entry = sessionStorage.getItem(ENTRY_KEY);
-        sessionStorage.removeItem(ENTRY_KEY);
-        if (entry && !media.matches && localStorage.getItem("motion") !== "paused") {
-          const note = JSON.parse(entry);
-          if (note.from === "main" && Date.now() - note.at < ENTRY_MAX_AGE_MS) {
-            stage.current?.animate(
-              [{ clipPath: "circle(0% at 16% 20%)" }, { clipPath: "circle(120% at 16% 20%)" }],
-              { duration: 760, easing: "cubic-bezier(.16,.8,.3,1)" },
-            );
-          }
-        }
       } catch {}
     });
     media.addEventListener("change", sync);
@@ -91,6 +94,7 @@ export function AfterHours() {
     const lost = (event: Event) => {
       event.preventDefault();
       setReady(false);
+      setDive("out");
     };
     const restored = () => setReady(true);
     surface.addEventListener("webglcontextlost", lost);
@@ -98,9 +102,27 @@ export function AfterHours() {
     import("./stage")
       .then(({ createStage }) => {
         if (cancelled) return;
-        scene = createStage(surface, control);
+        const fonts = getComputedStyle(document.documentElement);
+        const family = (name: string) => fonts.getPropertyValue(name).trim() || "sans-serif";
+        scene = createStage(surface, control, machine.current!, {
+          onHover: (...args) => events.current?.onHover(...args),
+          onPress: (part) => events.current?.onPress(part),
+          onTune: (...args) => events.current?.onTune(...args),
+          onTuned: (station) => events.current?.onTuned(station),
+          onInside: (inside) => events.current?.onInside(inside),
+          world: {
+            say: setNote,
+            pin: (next) => events.current?.onPin(next),
+            play: (name) => sound.current?.play(name),
+            fonts: { display: family("--display"), note: family("--slip"), sans: family("--sans") },
+          },
+        });
         sceneRef.current = scene;
-        setReady(true);
+        if (document.documentElement.dataset.entry) scene.greet("wait");
+        if (process.env.NODE_ENV === "development") Object.assign(window, { afterHours: scene });
+        return scene.started.then(() => {
+          if (!cancelled && !surface.getContext("webgl2")?.isContextLost()) setReady(true);
+        });
       })
       .catch(() => {
         if (!cancelled) setReady(false);
@@ -148,7 +170,8 @@ export function AfterHours() {
       last = performance.now();
     function paint(now: number) {
       frame = 0;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // A frame can be stamped just before `last` was read. Never step backwards.
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       const distance = document.documentElement.scrollHeight - innerHeight;
       const target = Math.max(0, Math.min(end, (scrollY * end) / Math.max(1, distance)));
@@ -204,6 +227,47 @@ export function AfterHours() {
     };
   }, [still, ready, project]);
 
+  // The main site's star came along. It dives into the tube and the
+  // computer wakes up wearing its smile.
+  const guest = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.dataset.entry) return;
+    const timers: number[] = [];
+    const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
+    const open = () => {
+      root.dataset.entry = "open";
+      later(1100, () => delete root.dataset.entry);
+    };
+    if (!ready) {
+      // No computer to dive into? Then just open the page.
+      later(5000, open);
+      return () => timers.forEach(clearTimeout);
+    }
+    root.dataset.entry = "dive";
+    const star = guest.current!;
+    // Only the star's middle has to meet the glass, wherever the layout put it.
+    const glass = sceneRef.current?.glass() ?? { x: star.offsetLeft, y: star.offsetTop };
+    const half = star.offsetWidth / 2;
+    const dx = glass.x - star.offsetLeft - half,
+      dy = glass.y - star.offsetTop - half;
+    star.animate(
+      [
+        { transform: "rotate(12deg)", easing: "ease-in-out" },
+        { transform: "translateY(4%) rotate(4deg) scale(1.13,.82)", offset: 0.42, easing: "cubic-bezier(.2,.6,.4,1)" },
+        { transform: `translate(${dx / 2}px,-46%) rotate(150deg) scale(.86)`, offset: 0.7, easing: "cubic-bezier(.6,0,.9,.6)" },
+        { transform: `translate(${dx}px,${dy}px) rotate(372deg) scale(.16)` },
+      ],
+      { duration: 1080, fill: "forwards" },
+    );
+    later(1040, () => {
+      sceneRef.current?.greet("now");
+      star.style.visibility = "hidden";
+    });
+    later(1420, open);
+    return () => timers.forEach(clearTimeout);
+  }, [ready]);
+
   useEffect(() => {
     sceneRef.current?.configure(settings);
   }, [settings, ready]);
@@ -212,6 +276,12 @@ export function AfterHours() {
     setProject(item);
     gallery.current?.showModal();
   }
+
+  const climbOut = useCallback(() => {
+    setDive("leaving");
+    sound.current?.play("latch");
+    sceneRef.current?.leave();
+  }, []);
 
   useEffect(() => {
     function navigate(event: KeyboardEvent) {
@@ -224,6 +294,10 @@ export function AfterHours() {
         gallery.current?.open
       )
         return;
+      if (away) {
+        if (event.key === "Escape") climbOut();
+        return;
+      }
       if (event.target instanceof HTMLInputElement) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
@@ -235,7 +309,81 @@ export function AfterHours() {
     }
     window.addEventListener("keydown", navigate);
     return () => window.removeEventListener("keydown", navigate);
-  }, [active, still]);
+  }, [active, still, away, climbOut]);
+
+  useEffect(() => {
+    sceneRef.current?.lights(lit);
+  }, [lit, ready]);
+
+  const play = (name: Effect) => sound.current?.play(name);
+
+  async function fallIn() {
+    const item = stops[active].project;
+    if (away || !room) return;
+    setHint("");
+    setNote({ text: "" });
+    setDive("falling");
+    play(room === "wall" ? "latch" : "disk");
+    // A world that can't load still has its screens.
+    if (!(await sceneRef.current?.enter())) {
+      setDive("out");
+      if (item) openGallery(item);
+    }
+  }
+  function flip() {
+    play("click");
+    setHint("");
+    setLit(!lit);
+  }
+  function point(text: string, x: number, y: number) {
+    setHint(text);
+    if (text && hintBox.current) hintBox.current.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+  }
+
+  // The stage outlives any one render, so it calls whatever is current.
+  useEffect(() => {
+    const labels: Record<Part, string> = {
+      power: lit ? "Lights out" : "Lights on",
+      aerial: "Twist to tune",
+      disk: `Load ${stops[active].title}`,
+      glass: room === "wall" ? "Draw on me" : "Fall in",
+    };
+    events.current = {
+      onHover: (part, x, y) => point(part ? labels[part] : "", x, y),
+      onPress: (part) => (part === "power" ? flip() : void fallIn()),
+      onTune: (station, x, y) => {
+        sound.current?.snow(station === null ? 1 : 0.12);
+        point(station === null ? "kssshhh" : stops[station].title, x, y);
+      },
+      onTuned: (station) => {
+        sound.current?.snow(0);
+        setHint("");
+        if (station !== null) visit(station);
+      },
+      onInside: (inside) => setDive(inside ? "in" : "out"),
+      onPin: (pin) => {
+        if (!pin) return setChange(null);
+        if ("x" in pin) {
+          const x = ((pin.x + 1) / 2) * innerWidth,
+            y = ((1 - pin.y) / 2) * innerHeight;
+          if (pinned.current) pinned.current.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+          return;
+        }
+        // Mount on the old value, then let the component roll to the new one.
+        setChange({ value: pin.from, was: pin.from });
+        window.setTimeout(() => setChange((now) => now && { value: pin.to, was: pin.from }), still ? 0 : 420);
+      },
+    };
+  });
+
+  // Hand focus across the glass and back again.
+  const wasAway = useRef(false);
+  useEffect(() => {
+    if (dive === "in") stage.current?.querySelector<HTMLElement>(".inside .act")?.focus({ preventScroll: true });
+    if (dive === "out" && wasAway.current)
+      stage.current?.querySelector<HTMLElement>(".copy:not([inert]) [data-dive-in]")?.focus({ preventScroll: true });
+    wasAway.current = away;
+  }, [dive, away]);
 
   function visit(index: number) {
     menu.current?.close();
@@ -263,6 +411,8 @@ export function AfterHours() {
         data-ready={ready}
         data-shift={settings.night ? "night" : "day"}
         data-step={settings.step}
+        data-dive={dive}
+        data-lights={lit ? "on" : "off"}
       >
         <div className="twilight" aria-hidden="true">
           <svg width="100%" height="100%" fill="#ffe9bc">
@@ -279,7 +429,8 @@ export function AfterHours() {
         </div>
         <div className="draft" aria-hidden="true" />
         <div className="lab-light" aria-hidden="true" />
-        <header>
+        <div className="blackout" aria-hidden="true" />
+        <header inert={away}>
           <Link
             className="brand"
             prefetch={false}
@@ -299,7 +450,14 @@ export function AfterHours() {
             Lucknow, IN <time>{time}</time>
           </div>
           <div className="tools">
-            <button className="audio" onClick={toggleAudio} aria-pressed={audio} aria-label="Ambient sound">
+            {ready && (
+              <button className="lamp" onClick={flip} aria-pressed={lit}>
+                <span>
+                  Lights <span aria-hidden="true">{lit ? "on" : "off"}</span>
+                </span>
+              </button>
+            )}
+            <button className="audio" onClick={toggleAudio} aria-pressed={audio}>
               <span className="wave" aria-hidden="true">
                 <i />
                 <i />
@@ -309,7 +467,9 @@ export function AfterHours() {
                 <i />
                 <i />
               </span>
-              <span>Sound {audio ? "on" : "off"}</span>
+              <span>
+                Sound <span aria-hidden="true">{audio ? "on" : "off"}</span>
+              </span>
             </button>
             <button className="menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
               Menu <i />
@@ -330,20 +490,30 @@ export function AfterHours() {
             Drag me!
           </div>
         </div>
-        <div className="machine" aria-hidden="true">
+        <div className="machine" aria-hidden="true" ref={machine}>
           {stops[active].id === "lab" && <Contours petals={settings.petals} />}
           <div className="shadow" />
           <div className="poster" />
-          <canvas ref={canvas} />
+        </div>
+        {/* Full screen, so the camera can fly out of the case's own box. */}
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="guest" ref={guest} aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="#241407">
+            <ellipse cx="43" cy="44" rx="3.25" ry="7.1" />
+            <ellipse cx="58" cy="44" rx="3.25" ry="7.1" />
+            <path d="M37 55 Q49 74 64 55" stroke="#241407" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          </svg>
+        </div>
+        <div className="machine" aria-hidden="true">
           <div className="handle" ref={handle} />
         </div>
-        {stops.slice(1).map(({ id, title, tag, text, href, action, project: item, x }, i) => (
+        {stops.slice(1).map(({ id, title, tag, text, href, action, project: item, x, world, wall }, i) => (
           <section
             key={id}
             data-scene={id}
             aria-hidden={active !== i + 1}
             className={`copy ${x < 50 ? "right" : ""}`}
-            inert={active !== i + 1}
+            inert={active !== i + 1 || away}
             aria-label={title}
           >
             <div className="tag">{tag}</div>
@@ -364,8 +534,17 @@ export function AfterHours() {
             )}
             <div className="actions">
               <Controls id={id} settings={settings} onChange={setSettings} />
+              {world && ready && (
+                <button className="cta" data-dive-in onClick={fallIn}>
+                  Fall in <Arrow angle={90} />
+                </button>
+              )}
               {item && (
-                <button className="cta" aria-haspopup="dialog" onClick={() => openGallery(item)}>
+                <button
+                  className={world && ready ? "live" : "cta"}
+                  aria-haspopup="dialog"
+                  onClick={() => openGallery(item)}
+                >
                   View screens <Arrow />
                 </button>
               )}
@@ -374,10 +553,31 @@ export function AfterHours() {
                   {action} <Arrow angle={-45} />
                 </a>
               )}
+              {wall && ready && (
+                <button className="live" data-dive-in onClick={fallIn}>
+                  Draw me a face <Arrow />
+                </button>
+              )}
             </div>
           </section>
         ))}
-        <footer>
+        <span className="hint" ref={hintBox} aria-hidden="true" data-on={Boolean(hint)}>
+          <b>{hint}</b>
+        </span>
+        {away && room && (
+          <Inside
+            world={room}
+            title={stops[active].title}
+            note={note}
+            change={change}
+            pinned={pinned}
+            still={still}
+            open={dive === "in"}
+            onAct={(name) => sceneRef.current?.act(name)}
+            onLeave={climbOut}
+          />
+        )}
+        <footer inert={away}>
           <div className="credit">
             {site.legalName}
             <span>Creative Developer</span>
@@ -425,6 +625,7 @@ export function AfterHours() {
           <Link href="/" prefetch={false} onClick={markReturn}>
             Main site ↗
           </Link>
+          {ready && <button onClick={flip}>Lights {lit ? "off" : "on"}</button>}
           <button onClick={toggleMotion} disabled={reduced}>
             {reduced ? "Reduced motion" : paused ? "Resume motion" : "Pause motion"}
           </button>

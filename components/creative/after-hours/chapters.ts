@@ -22,6 +22,11 @@ const kosh = find("kosh"),
   life = find("life-os"),
   poocho = find("poocho");
 
+/** Projects you can fall into. Each one is a file in ./worlds. */
+export type WorldId = "kosh" | "life" | "poocho";
+/** The last chapter opens outwards instead: see ./worlds/wall. */
+export type RoomId = WorldId | "wall";
+
 type Chapter = {
   id: "intro" | "about" | "kosh" | "life" | "poocho" | "lab" | "process" | "contact";
   title: string;
@@ -30,6 +35,10 @@ type Chapter = {
   project?: Project;
   href?: string;
   action?: string;
+  world?: WorldId;
+  wall?: boolean;
+  /** The disk's colour. */
+  ink?: string;
   x: number;
   // Phosphor pattern identifier, independent of the scroll order.
   signal: number;
@@ -42,6 +51,8 @@ export const stops: Chapter[] = [
     id: "kosh",
     title: kosh.name,
     project: kosh,
+    world: "kosh",
+    ink: "#c3dc12",
     x: 70,
     signal: 1,
     tag: "React component library",
@@ -53,6 +64,8 @@ export const stops: Chapter[] = [
     id: "life",
     title: life.name,
     project: life,
+    world: "life",
+    ink: "#0b8a58",
     x: 28,
     signal: 2,
     tag: "Personal software",
@@ -62,6 +75,8 @@ export const stops: Chapter[] = [
     id: "poocho",
     title: poocho.name,
     project: poocho,
+    world: "poocho",
+    ink: "#2f45e0",
     x: 71,
     signal: 3,
     tag: "Anonymous Q&A",
@@ -81,6 +96,7 @@ export const stops: Chapter[] = [
   {
     id: "contact",
     title: "Say hello",
+    wall: true,
     x: 28,
     signal: 4,
     tag: "Get in touch",

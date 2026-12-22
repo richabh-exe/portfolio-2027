@@ -1,6 +1,7 @@
 import { AboutSection } from "@/components/about-section";
 import { ContactSection } from "@/components/contact/contact-section";
 import { Hero } from "@/components/hero/hero";
+import { WanderingStar } from "@/components/hero/wandering-star";
 import { LabSection } from "@/components/lab/lab-section";
 import { ServicesSection } from "@/components/services-section";
 import { SkillsMarquee } from "@/components/skills-marquee";
@@ -26,6 +27,7 @@ export default function HomePage() {
       <AboutSection />
       <SkillsMarquee />
       <ContactSection />
+      <WanderingStar />
     </main>
   );
 }
