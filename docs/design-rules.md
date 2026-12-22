@@ -42,7 +42,7 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
   (650ms ease-out, from 180ms, 110ms apart), stickers follow (from 700ms). Any input skips
   it; it never runs for reduced motion, paused motion, deep links or other pages. Timing
   lives in `INTRO` in `lib/boot-script.ts`.
-- The wandering star (built 2026-12-22, awaiting the owner's decision) is a deliberate exception
+- The wandering star (approved by the owner on 2026-12-22) is a deliberate exception
   to restrained motion: it leaps between section headings, naps when nothing happens and jumps
   into the computer on the way to /creative. It never covers a control, the hero at rest is
   unchanged, and it is off for reduced and paused motion.

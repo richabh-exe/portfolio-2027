@@ -2,8 +2,7 @@
 
 ## Worlds inside the computer · 2026-12-22
 
-**Status: Built and tested on the `creative-worlds` branch. Not merged, not launched.**
-The owner asked to see the ideas working before deciding what goes to main.
+**Status: Built and tested. The owner approved it for main and richabh.com on 2026-12-22.**
 
 | Piece | What it does | Where |
 | --- | --- | --- |
