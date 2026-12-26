@@ -64,6 +64,7 @@ third-party assets are the fonts.
 | Geist Mono (labels) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Kalam (the slips inside Poocho, Latin and Devanagari) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, not preloaded | Size-matched system font from `next/font` |
 | Opening poster, 100 KB | Our own render of the computer | Ours | `public/creative/after-hours.webp` | It is the fallback for no WebGL 2 |
+| Social card, 123 KB (only apps that preview a link load it) | The opening poster, title and colours, laid out as a 1200 × 630 picture | Ours | `app/(creative)/creative/share-card.jpg` | The link shows as text |
 | Star, 38 KB | Made by the owner (confirmed 2026-12-26) | Owner's own | `public/spark.webp` | None needed, decorative |
 | Paper grain | SVG noise written in the stylesheet | Ours | `after-hours.css` | Flat colour |
 | The computer, floppy and studio | Modelled in code with three.js | Ours | `machine.ts`, `materials.ts`, `stage.ts` | Opening poster |
