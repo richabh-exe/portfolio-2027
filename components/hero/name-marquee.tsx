@@ -74,6 +74,8 @@ export function NameMarquee({ name, id }: { name: string; id: string }) {
         type="button"
         ref={grip}
         data-intro-star=""
+        // The boot script places the star for the loader through its style attribute.
+        suppressHydrationWarning
         aria-label="Spin the orange star"
         onClick={(event) => {
           if (event.detail === 0) spin();
