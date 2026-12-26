@@ -13,22 +13,23 @@ It takes one to two minutes, blocks analytics, and needs only an installed Chrom
 
 ## Budgets
 
-| What | Budget | Now | With [#27](https://github.com/richabh-exe/portfolio-2027/pull/27) |
-| --- | --- | --- | --- |
-| JavaScript before 3D | 180 KB | **292 KB, over** | 163 KB |
-| 3D code | 250 KB | 152 KB | 152 KB |
-| Fonts | 90 KB | 59 KB | 59 KB |
-| Images | 1 MB | 101 KB | 98 KB |
-| Main content on a slower phone, simulated | 2.5 s | **2.5 to 3.5 s, over** | 2.1 s |
-| Scrolling on the laptop | 60 fps | 60 fps | 60 fps |
+| What | Budget | Measured |
+| --- | --- | --- |
+| JavaScript before 3D | 180 KB | 163 KB |
+| 3D code | 250 KB | 152 KB |
+| Fonts | 90 KB | 59 KB |
+| Images | 1 MB | 101 KB |
+| Main content on a slower phone, simulated | 2.5 s | 2.0 to 2.1 s in 7 runs |
+| Scrolling on the laptop | 60 fps | 60 fps |
 
-PostHog is 130 KB of the JavaScript. #27 loads it after the page, which brings both numbers under.
-Both columns were measured with PostHog included, using a dummy token.
-Until it merges, `check:creative` reports those two and nothing else.
+Measured with PostHog included, using a dummy token. It loads after the page
+([#27](https://github.com/richabh-exe/portfolio-2027/pull/27)), so its 130 KB isn't in the first row.
 
 The slower phone is a 390 px screen with the processor slowed 4 times, 150 ms of delay and
-1.6 Mbps. It is a stand-in, not a real phone, and it moves with how busy or warm the laptop is:
-the first figure is the range over repeated runs, the second is from two runs.
+1.6 Mbps. It is a stand-in, not a real phone, and it moves with how busy or warm the laptop is.
+The live site adds the trip to the server, so it measures a few tenths of a second slower.
+The main content is the opening poster. The page asks for it with the first files, and the check
+fails if it goes back to waiting for the stylesheet.
 
 ## What happens when something is missing
 
@@ -65,4 +66,5 @@ keeps them apart, and the check fails if they merge again.
 - A real mid-range Android phone: load time, and 30 fps while scrolling.
 - A screen reader.
 - Safari and Firefox.
-- The main site's Lighthouse score is under 95. #27 raises it and explains what is left.
+- The main site's Lighthouse score on mobile is under 95: 87 in local runs.
+  [#27](https://github.com/richabh-exe/portfolio-2027/pull/27) explains what is left.

@@ -427,6 +427,8 @@ const timed = {
     });
     await sleep(2500);
     report.lcp = await page.run("({ ms: Math.round(lcp), what: lcpOf })");
+    const links = await page.run(`performance.getEntriesByType("resource").filter((e) => e.name.endsWith("/after-hours.webp")).map((e) => e.initiatorType).join()`);
+    check(links === "link", `slower phone: the poster should be asked for once, by the page's head (got "${links}")`);
     check(report.lcp.ms > 0 && report.lcp.ms <= LCP_MS, `slower phone: the main content took ${report.lcp.ms} ms, over ${LCP_MS} ms`);
     await page.close();
   },
