@@ -64,13 +64,26 @@ third-party assets are the fonts.
 | Geist Mono (labels) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Kalam (the slips inside Poocho, Latin and Devanagari) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, not preloaded | Size-matched system font from `next/font` |
 | Opening poster, 100 KB | Our own render of the computer | Ours | `public/creative/after-hours.webp` | It is the fallback for no WebGL 2 |
-| Star, 38 KB | Added for this site on 2026-12-13; how it was made isn't recorded | Owner to confirm | `public/spark.webp` | None needed, decorative |
+| Star, 38 KB | Made by the owner (confirmed 2026-12-26) | Owner's own | `public/spark.webp` | None needed, decorative |
 | Paper grain | SVG noise written in the stylesheet | Ours | `after-hours.css` | Flat colour |
 | The computer, floppy and studio | Modelled in code with three.js | Ours | `machine.ts`, `materials.ts`, `stage.ts` | Opening poster |
 | Three worlds and the wall of faces | Modelled in code with three.js | Ours | `worlds/{kosh,life,poocho,wall}.ts` | "View screens" galleries |
 | Screen, label and writing textures | Drawn at run time on a canvas | Ours | `machine.ts`, `doodle.ts`, `worlds/` | Opening poster |
 | Sound | Synthesised in the browser, opt-in | Ours | `sound.ts` | Silence |
 | Project screens | Owner's screenshots | Owner's own | `docs/project-images/` | Alt text and captions |
+
+What a first visit downloads, against the budgets further down (local production build, 1280 px
+wide, 2026-12-26):
+
+| Kind | Budget | Measured |
+| --- | --- | --- |
+| Images | 1 MB | 98 KB, the opening poster |
+| Fonts | 90 KB | 192 KB, over budget |
+| 3D models and sound files | None planned | 0 KB, both are made in code |
+
+The four fonts the page opens with are 109 KB. The other 83 KB is Inter Tight and JetBrains Mono,
+the main site's fonts, which `/creative` preloads and never uses. They come from
+`app/global-not-found.tsx`. Tracked in #9.
 
 `public/creative/models/room.glb` (2.2 MB) and `figure.glb` (181 KB) belong to the earlier Re:
 prototype. They are deployed but the live route never loads them.
