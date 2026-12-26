@@ -3,8 +3,6 @@ import { footer, site, socials } from "@/lib/content";
 
 /** Socials, the coordinates line and the copyright. Same grid as the sections. */
 export function SiteFooter() {
-  const links = socials.filter((social) => social.href);
-
   return (
     <footer className="defer-render pt-10 pb-12 md:pt-14 [contain-intrinsic-size:auto_360px]">
       <Container>
@@ -14,13 +12,14 @@ export function SiteFooter() {
             <span className="text-red">.</span>
           </p>
 
-          <nav aria-label="Elsewhere" className="md:col-span-9">
+          {/* The id is where the old /links page redirects (next.config.ts). */}
+          <nav id="elsewhere" aria-label="Elsewhere" className="md:col-span-9">
             {/* Handles stay on one line, so the columns open up as the row gets room. */}
             <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-              {links.map((social) => (
-                <li key={social.label}>
+              {socials.map((social) => (
+                <li key={social.href}>
                   <a
-                    href={social.href!}
+                    href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex min-h-10 items-center gap-2 rounded-sm"

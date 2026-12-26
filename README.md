@@ -13,12 +13,12 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Run `pnpm lint` and `pnpm build` before publishing.
+Open [localhost:3000](http://localhost:3000). Run `pnpm lint` and `pnpm build` before publishing. Once it's live, `pnpm check:seo https://richabh.com` checks the metadata, redirects and sitemap.
 
 ## Explore the portfolio
 
 - **Selected work** uses real screens from Kosh UI, Life OS, Poocho and the previous portfolio. Browse with the arrows, swipe horizontally or focus a gallery and use the arrow keys. Captions and ordering live in `lib/project-galleries.ts`.
-- **Writing** opens the [Kosh UI case study](https://richabh.com/writing/kosh-ui). Its sample dashboard uses the [MIT-licensed Flow Number](https://github.com/richabh-exe/kosh-ui), included with its license in `components/kosh`.
+- **Writing** lists the case studies on this site and posts published elsewhere. The [Kosh UI case study](https://richabh.com/writing/kosh-ui)’s sample dashboard uses the [MIT-licensed Flow Number](https://github.com/richabh-exe/kosh-ui), included with its license in `components/kosh`.
 - **Lab** includes Weight, Spring and Ripple. Each experiment has a keyboard interaction and two adjustable settings in `components/lab`.
 - **Motion** follows the operating-system preference and the visitor’s pause switch. The case study also lets visitors compare the reduced-motion presentation.
 - **Contact** posts through a same-origin rewrite to the owner’s existing public Life OS enquiry endpoint. The endpoint applies its existing validation and rate limits. Messages carry the source `portfolio-2027`. Delivery errors preserve the form and offer an email draft.

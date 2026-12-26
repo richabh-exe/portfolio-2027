@@ -8,16 +8,17 @@
  */
 import type { Metadata } from "next";
 import shareCard from "@/app/(site)/share-card.png";
-import { site, socials, skills } from "./content";
+import { site, socials, skills, writing } from "./content";
 
 /**
  * Indexable pages. Update a page's `updated` date when its content
  * changes; the sitemap and the structured data read it.
  */
 export const pages = {
-  home: { path: "/", updated: "2026-12-13" },
-  koshCaseStudy: { path: "/writing/kosh-ui", published: "2026-12-09", updated: "2026-12-13" },
-  resume: { path: "/resume", updated: "2026-12-13" },
+  home: { path: "/", updated: "2026-12-26" },
+  writing: { path: "/writing", updated: "2026-12-26" },
+  koshCaseStudy: { path: "/writing/kosh-ui", published: "2026-12-09", updated: "2026-12-26" },
+  resume: { path: "/resume", updated: "2026-12-26" },
 } as const;
 
 export function absoluteUrl(path: string) {
@@ -105,7 +106,7 @@ export function personJsonLd() {
       addressLocality: site.location.city,
       addressCountry: site.location.countryCode,
     },
-    sameAs: socials.flatMap((s) => (s.href ? [s.href] : [])),
+    sameAs: socials.map((s) => s.href),
     knowsAbout: skills,
   };
 }
@@ -135,6 +136,57 @@ export function homeJsonLd() {
         inLanguage: "en",
       },
       personJsonLd(),
+    ],
+  };
+}
+
+export function resumeJsonLd(title: string) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": absoluteUrl(`${pages.resume.path}#profile`),
+        url: absoluteUrl(pages.resume.path),
+        name: title,
+        isPartOf: { "@id": ids.website },
+        mainEntity: personRef,
+        dateModified: pages.resume.updated,
+        inLanguage: "en",
+      },
+      personJsonLd(),
+    ],
+  };
+}
+
+export function writingJsonLd(description: string) {
+  const author = { ...personRef, "@type": "Person", name: site.legalName, url: site.url };
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": absoluteUrl(`${pages.writing.path}#collection`),
+    url: absoluteUrl(pages.writing.path),
+    name: writing.title,
+    description,
+    isPartOf: { "@id": ids.website },
+    dateModified: pages.writing.updated,
+    inLanguage: "en",
+    author,
+    hasPart: [
+      {
+        "@type": "Article",
+        headline: writing.koshCaseStudy.title,
+        url: absoluteUrl(pages.koshCaseStudy.path),
+        datePublished: pages.koshCaseStudy.published,
+        author,
+      },
+      ...writing.elsewhere.map((post) => ({
+        "@type": "Article",
+        headline: post.title,
+        url: post.href,
+        datePublished: post.published,
+        author,
+      })),
     ],
   };
 }
