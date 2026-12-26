@@ -51,7 +51,37 @@ and licence must pass review before anything ships.
 | O-05 | Music you work to (optional) | Only becomes a radio if you want it | Song or album names; audio is opt-in only |
 | O-06 | Project screenshots | Already in `docs/project-images/` | Done |
 
-## Manifest
+## Live manifest: After Hours (checked 2026-12-26)
+
+Everything the live `/creative` route loads. Nothing here needs a credit on the page: the only
+third-party assets are the fonts.
+
+| Asset | Source | Licence | Where it lives | Fallback |
+| --- | --- | --- | --- | --- |
+| Anton (display) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
+| Caveat (notes) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
+| Manrope (text) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
+| Geist Mono (labels) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
+| Kalam (the slips inside Poocho, Latin and Devanagari) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, not preloaded | Size-matched system font from `next/font` |
+| Opening poster, 100 KB | Our own render of the computer | Ours | `public/creative/after-hours.webp` | It is the fallback for no WebGL 2 |
+| Star, 38 KB | Added for this site on 2026-12-13; how it was made isn't recorded | Owner to confirm | `public/spark.webp` | None needed, decorative |
+| Paper grain | SVG noise written in the stylesheet | Ours | `after-hours.css` | Flat colour |
+| The computer, floppy and studio | Modelled in code with three.js | Ours | `machine.ts`, `materials.ts`, `stage.ts` | Opening poster |
+| Three worlds and the wall of faces | Modelled in code with three.js | Ours | `worlds/{kosh,life,poocho,wall}.ts` | "View screens" galleries |
+| Screen, label and writing textures | Drawn at run time on a canvas | Ours | `machine.ts`, `doodle.ts`, `worlds/` | Opening poster |
+| Sound | Synthesised in the browser, opt-in | Ours | `sound.ts` | Silence |
+| Project screens | Owner's screenshots | Owner's own | `docs/project-images/` | Alt text and captions |
+
+`public/creative/models/room.glb` (2.2 MB) and `figure.glb` (181 KB) belong to the earlier Re:
+prototype. They are deployed but the live route never loads them.
+
+If a downloaded or Blender model is ever added, run it through
+`npx @gltf-transform/cli` (inspect, then optimize with Meshopt and WebP or KTX2), validate it and
+list it here before it ships.
+
+## First manifest (2026-12-11, superseded)
+
+The plan before After Hours was chosen. None of the "Proposed" or "Needed" rows shipped.
 
 | ID | Asset | Type | Source | Licence status | Use | Delivery | Budget | Fallback | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
