@@ -10,13 +10,13 @@ I’m Rishabh. I design and build websites, make tools for the web, and write pr
 
 I created Kosh UI, an open-source React component library for dashboards where the data keeps changing. I wanted the movement to answer a question: did a value jump, did a row move up, or did a new sample arrive? In [Live Spark](https://koshui.dev/components/live-spark), the chart moves as samples arrive, but you can still inspect exact values with the arrow keys or switch to reduced motion. The [MIT-licensed components and motion core](https://github.com/richabh-exe/kosh-ui) are available through shadcn’s community registry as `@kosh`.
 
-### [richabh.com](https://www.richabh.com/work/richabh-com)
+### [richabh.com](https://richabh.com)
 
 I built my portfolio around the image of metal glowing in a forge. The loader opens into the letters of my name, and the cursor and clicks change the light. The first screen uses a three.js shader written in TSL, with WebGPU, WebGL 2, and plain HTML fallbacks. A web worker turns the lettering into a signed distance field so the edges stay sharp during the zoom. The page also works without the motion.
 
-The [Lab](https://www.richabh.com/lab) is where I try smaller ideas: **Weight** changes individual letters as you move the cursor, **Drift** lets you push through a field of particles, and **Fall** makes letters drop and collide.
+The [Lab](https://richabh.com/#lab) is where I try smaller ideas: **Weight** changes individual letters as you move the cursor, **Drift** lets you push through a field of particles, and **Fall** makes letters drop and collide.
 
-### [Life OS](https://www.richabh.com/work/life-os)
+### [Life OS](https://richabh.com/writing/life-os)
 
 Life OS is the system I use daily for my journal, goals, contacts, and work. I designed and built it around one PostgreSQL database, with a private app and a public site that shows only published material. An assistant connects through MCP and can capture notes and organize tasks. It can’t publish, and the database refuses to let it mark work done: it proposes, and I confirm. I wanted those limits enforced in code rather than left to a prompt.
 
@@ -40,4 +40,4 @@ My toolkit includes **React, Next.js, TypeScript, Tailwind CSS, GSAP, ScrollTrig
 
 I take on a small number of web projects during evenings and weekends, with some overlap with U.S. business hours.
 
-[Email](mailto:work@richabh.com) · [Portfolio](https://www.richabh.com/) · [GitHub](https://github.com/richabh-exe) · [LinkedIn](https://www.linkedin.com/in/richabh-exe/) · [X](https://x.com/_richabh) · [Peerlist](https://peerlist.io/richabh)
+[Email](mailto:work@richabh.com) · [Portfolio](https://richabh.com) · [GitHub](https://github.com/richabh-exe) · [LinkedIn](https://www.linkedin.com/in/richabh-exe/) · [X](https://x.com/_richabh) · [Peerlist](https://peerlist.io/richabh)
