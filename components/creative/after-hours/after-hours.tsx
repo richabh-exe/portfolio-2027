@@ -533,8 +533,11 @@ export function AfterHours() {
           <div
             className="handle"
             ref={handle}
-            // The labels' font, fetched as the pointer gets near them.
-            onPointerEnter={(event) => void document.fonts.load("600 1em " + getComputedStyle(event.currentTarget).getPropertyValue("--note"))}
+            // The labels' font, fetched as the mouse gets near them. Touch never shows them.
+            onPointerEnter={(event) => {
+              if (event.pointerType === "touch") return;
+              void document.fonts.load("600 1em " + getComputedStyle(event.currentTarget).getPropertyValue("--note"));
+            }}
           />
         </div>
         {stops.slice(1).map(({ id, title, tag, text, href, action, project: item, x, world, wall }, i) => (

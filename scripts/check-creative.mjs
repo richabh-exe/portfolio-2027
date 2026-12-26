@@ -61,8 +61,8 @@ for (let i = 0; ; i++) {
   }
 }
 
-/** Opens /creative. `init` runs before the page's own scripts. */
-async function visit({ width = 1280, height = 800, still = false, script = true, init, block = [], cpu, slow } = {}) {
+/** Opens a page. `init` runs before the page's own scripts. */
+async function visit({ path = "/creative", width = 1280, height = 800, still = false, script = true, init, block = [], cpu, slow } = {}) {
   const tab = await (await api("new?about:blank", { method: "PUT" })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => (socket.onopen = done));
@@ -103,7 +103,7 @@ async function visit({ width = 1280, height = 800, still = false, script = true,
   if (cpu) await send("Emulation.setCPUThrottlingRate", { rate: cpu });
   if (slow) await send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 204800, uploadThroughput: 96000 });
   if (init) await send("Page.addScriptToEvaluateOnNewDocument", { source: init });
-  await send("Page.navigate", { url: base + "/creative" });
+  await send("Page.navigate", { url: base + path });
   for (let i = 0; i < 300 && !loaded; i++) await sleep(100);
   const until = async (expression, ms = 12000) => {
     for (let t = 0; t < ms; t += 100) {
@@ -215,6 +215,18 @@ const scenarios = {
     const page = await visit({ width: 390, height: 844 });
     check(await page.ready(), "phone: the 3D scene never started");
     await page.shot("phone");
+    const touch = (type, ...touchPoints) => page.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", { x: 195, y: 620 });
+    for (let y = 590; y >= 80; y -= 30) {
+      await touch("touchMove", { x: 195, y });
+      await sleep(16);
+    }
+    await touch("touchEnd");
+    check(await page.until(`!document.querySelector(".copy").inert`, 4000), "phone: swiping up on the computer doesn't reach the next chapter");
+    await sleep(800);
+    check(await page.run(`!document.querySelector(".copy").inert`), "phone: the page slides back after a swipe");
+    const labels = page.requests().filter((r) => /\.woff2/.test(r.url)).length;
+    check(labels <= 3, `phone: ${labels} font files, but only three are used`);
     await chapters(page, "phone");
     await page.close();
   },
@@ -279,6 +291,11 @@ const scenarios = {
     await sleep(1200);
     await page.shot("restored");
     check(await page.run(`document.querySelector(".studio").dataset.dive === "out"`), "lost graphics: coming back drops you into a room");
+    await page.run(`scrollTo({ top: ((document.documentElement.scrollHeight - innerHeight) * 2) / 7, behavior: "instant" })`);
+    await page.until(`document.querySelector("[data-scene=kosh]:not([inert]) [data-dive-in]")`);
+    await page.run(`document.querySelector("[data-scene=kosh] [data-dive-in]").click()`);
+    check(await page.until(`document.querySelector(".studio").dataset.dive === "in"`), "lost graphics: you can't go into a project after it comes back");
+    await page.shot("back-inside");
     await page.close();
   },
 
@@ -330,6 +347,21 @@ const scenarios = {
     await page.shot("turned");
     await chapters(page, "reduced motion");
     await page.close();
+  },
+
+  /** The two share a component, and the build once put both pages' fonts in one stylesheet. */
+  async "the Kosh UI case study"() {
+    const files = async (path) => {
+      const page = await visit({ path });
+      await sleep(1500);
+      const fonts = page.requests().filter((r) => /\.woff2/.test(r.url));
+      await page.close();
+      return fonts.map((r) => new URL(r.url).pathname.split("/").pop());
+    };
+    const ours = await files("/creative");
+    const theirs = await files("/writing/kosh-ui");
+    report.koshFonts = theirs.length;
+    check(theirs.length > 0 && !theirs.some((file) => ours.includes(file)), `Kosh UI case study: it downloads ${theirs.filter((file) => ours.includes(file)).length} of this page's fonts`);
   },
 
   async "keyboard only"() {
