@@ -69,7 +69,7 @@ export const stops: Chapter[] = [
     x: 28,
     signal: 2,
     tag: "Personal software",
-    text: "My journal, goals and contacts live in one database. I can ask an AI assistant to sort my notes, but only I can delete them.",
+    text: "My journal, goals and contacts live in one database. I can ask an AI assistant to sort my notes, but only I can mark work done.",
   },
   {
     id: "poocho",

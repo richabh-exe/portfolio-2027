@@ -18,6 +18,8 @@ export const pages = {
   home: { path: "/", updated: "2026-12-26" },
   writing: { path: "/writing", updated: "2026-12-26" },
   koshCaseStudy: { path: "/writing/kosh-ui", published: "2026-12-09", updated: "2026-12-26" },
+  poochoCaseStudy: { path: "/writing/poocho", published: "2026-12-26", updated: "2026-12-26" },
+  lifeOsCaseStudy: { path: "/writing/life-os", published: "2026-12-26", updated: "2026-12-26" },
   resume: { path: "/resume", updated: "2026-12-26" },
 } as const;
 
@@ -26,6 +28,10 @@ export function absoluteUrl(path: string) {
 }
 
 type Image = { url: string; width: number; height: number; alt: string };
+
+/** The case studies under /writing, newest first. Copy is in lib/content.ts under the same keys. */
+export const caseStudies = ["poochoCaseStudy", "lifeOsCaseStudy", "koshCaseStudy"] as const;
+export type CaseStudyKey = (typeof caseStudies)[number];
 
 /**
  * The default social card. It's set explicitly on every page: a page's own
@@ -173,13 +179,13 @@ export function writingJsonLd(description: string) {
     inLanguage: "en",
     author,
     hasPart: [
-      {
+      ...caseStudies.map((key) => ({
         "@type": "Article",
-        headline: writing.koshCaseStudy.title,
-        url: absoluteUrl(pages.koshCaseStudy.path),
-        datePublished: pages.koshCaseStudy.published,
+        headline: writing[key].title,
+        url: absoluteUrl(pages[key].path),
+        datePublished: pages[key].published,
         author,
-      },
+      })),
       ...writing.elsewhere.map((post) => ({
         "@type": "Article",
         headline: post.title,
@@ -188,6 +194,37 @@ export function writingJsonLd(description: string) {
         author,
       })),
     ],
+  };
+}
+
+/** Metadata and structured data for one case study, from the same facts the page shows. */
+export function caseStudySeo(key: CaseStudyKey, { name, image, about }: { name: string; image: Image; about: object }) {
+  const page = pages[key];
+  const { title: headline, summary: description } = writing[key];
+  const author = { ...personRef, "@type": "Person", name: site.legalName, url: site.url };
+  return {
+    metadata: pageMetadata({
+      path: page.path,
+      title: `${name}: ${headline[0].toLowerCase()}${headline.slice(1)}`,
+      description,
+      image,
+      article: { published: page.published, updated: page.updated },
+    }),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline,
+      description,
+      url: absoluteUrl(page.path),
+      mainEntityOfPage: absoluteUrl(page.path),
+      image: [absoluteUrl(image.url)],
+      datePublished: page.published,
+      dateModified: page.updated,
+      inLanguage: "en",
+      author,
+      publisher: author,
+      about,
+    },
   };
 }
 

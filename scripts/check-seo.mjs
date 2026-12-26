@@ -12,13 +12,19 @@ const SITE = "https://richabh.com";
 const base = (process.argv[2] ?? "http://localhost:3002").replace(/\/$/, "");
 
 /** Written out on purpose: a page that drops out of the sitemap should fail here. */
-const PAGES = ["/", "/writing", "/writing/kosh-ui", "/resume"];
+const CASE_STUDIES = ["/writing/kosh-ui", "/writing/poocho", "/writing/life-os"];
+const PAGES = ["/", "/writing", ...CASE_STUDIES, "/resume"];
 /** Structured data each page must carry. */
-const TYPES = { "/": "ProfilePage", "/writing": "CollectionPage", "/writing/kosh-ui": "Article", "/resume": "ProfilePage" };
+const TYPES = {
+  "/": "ProfilePage",
+  "/writing": "CollectionPage",
+  ...Object.fromEntries(CASE_STUDIES.map((path) => [path, "Article"])),
+  "/resume": "ProfilePage",
+};
 const REDIRECTS = {
   "/about": "/#about",
   "/work": "/#work",
-  "/work/life-os": "/#work",
+  "/work/life-os": "/writing/life-os",
   "/work/richabh-com": "/#work",
   "/lab": "/#lab",
   "/contact": "/#contact",
@@ -94,14 +100,20 @@ for (const key of Object.keys(pages[0].share)) {
 }
 
 // The byline and dates people see must match the ones in the structured data.
-const story = pages.find((page) => page.path === "/writing/kosh-ui");
-const article = story.data.find((node) => node["@type"] === "Article") ?? {};
-const shown = tags(story.html, "time").map((time) => time.datetime ?? time.dateTime);
-for (const key of ["datePublished", "dateModified"]) {
-  check(shown.includes(article[key]), `/writing/kosh-ui: ${key} (${article[key]}) isn't shown on the page`);
+for (const story of pages.filter(({ path }) => CASE_STUDIES.includes(path))) {
+  const article = story.data.find((node) => node["@type"] === "Article") ?? {};
+  const shown = tags(story.html, "time").map((time) => time.datetime ?? time.dateTime);
+  for (const key of ["datePublished", "dateModified"]) {
+    check(shown.includes(article[key]), `${story.path}: ${key} (${article[key]}) isn't shown on the page`);
+  }
+  // Only an <a> counts: the head always has an invisible <link rel="author">.
+  check(tags(story.html, "a").some((link) => link.rel === "author"), `${story.path}: no visible author link`);
+  // Every case study is reachable from its card and from the writing page.
+  for (const from of ["/", "/writing"]) {
+    const { html } = pages.find((page) => page.path === from);
+    check(tags(html, "a").some((link) => link.href === story.path), `${from}: no link to ${story.path}`);
+  }
 }
-// Only an <a> counts: the head always has an invisible <link rel="author">.
-check(tags(story.html, "a").some((link) => link.rel === "author"), "/writing/kosh-ui: no visible author link");
 
 const listed = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).href).sort();
 const expected = PAGES.map(canonicalUrl).sort();
@@ -117,8 +129,9 @@ for (const [path, response] of redirects) {
     response.status === 308 && target && target.origin === new URL(base).origin && target.pathname + target.hash === REDIRECTS[path],
     `${path}: ${response.status} to ${location}, expected 308 to ${REDIRECTS[path]}`,
   );
-  const id = REDIRECTS[path].slice(2);
-  check(pages[0].html.includes(`id="${id}"`), `${path}: the homepage has no #${id}`);
+  const id = REDIRECTS[path].split("#")[1];
+  if (id) check(pages[0].html.includes(`id="${id}"`), `${path}: the homepage has no #${id}`);
+  else check(PAGES.includes(REDIRECTS[path]), `${path}: redirects to ${REDIRECTS[path]}, which isn't a checked page`);
 }
 
 if (problems.length) {
