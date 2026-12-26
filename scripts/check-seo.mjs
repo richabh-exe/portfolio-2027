@@ -108,6 +108,7 @@ const expected = PAGES.map(canonicalUrl).sort();
 check(listed.join() === expected.join(), `sitemap lists ${listed.join(", ") || "nothing"}`);
 check(robots.includes(`Sitemap: ${SITE}/sitemap.xml`), "robots.txt doesn't link the sitemap");
 check(tags(creative, "meta").some((meta) => meta.name === "robots" && /noindex/.test(meta.content)), "/creative: lost its noindex");
+check(tags(creative, "meta").some((meta) => meta.property === "og:image" && meta.content), "/creative: lost its social card");
 
 for (const [path, response] of redirects) {
   const location = response.headers.get("location");
