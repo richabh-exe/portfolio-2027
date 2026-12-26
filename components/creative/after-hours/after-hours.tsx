@@ -100,6 +100,8 @@ export function AfterHours() {
   // Where a button or arrow key is taking the page, until it gets there. The
   // next press counts from here, not from the chapter on screen, so it isn't lost.
   const heading = useRef<number | null>(null);
+  /** Lines the page up with a chapter once scrolling stops. */
+  const settleSoon = useRef(() => {});
 
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -176,6 +178,9 @@ export function AfterHours() {
       anchor = Math.round(position.current);
     function onScroll() {
       schedule();
+      settleSoon.current();
+    }
+    settleSoon.current = () => {
       if (!matchMedia("(pointer: fine)").matches) return;
       clearTimeout(settle);
       // Native mandatory snapping can discard a small wheel notch. Let
@@ -184,16 +189,19 @@ export function AfterHours() {
         const step = (document.documentElement.scrollHeight - innerHeight) / end;
         const current = scrollY / step;
         const distance = current - anchor;
+        // This timer can outlive one move and fire at the start of the next.
+        // Finish that move, or the page would go back and the press be lost.
         anchor =
-          Math.abs(distance) > 0.06 && Math.abs(distance) < 0.5
+          heading.current ??
+          (Math.abs(distance) > 0.06 && Math.abs(distance) < 0.5
             ? anchor + Math.sign(distance)
-            : Math.round(current);
+            : Math.round(current));
         anchor = Math.max(0, Math.min(end, anchor));
         if (Math.abs(current - anchor) * step > 1) {
           window.scrollTo({ top: anchor * step, behavior: still ? "instant" : "smooth" });
         }
       }, 180);
-    }
+    };
     let frame = 0,
       last = performance.now();
     function paint(now: number) {
@@ -239,7 +247,7 @@ export function AfterHours() {
       if (matchMedia("(pointer: fine)").matches) {
         clearTimeout(settle);
         window.scrollTo({
-          top: (Math.round(position.current) * (document.documentElement.scrollHeight - innerHeight)) / end,
+          top: ((heading.current ?? Math.round(position.current)) * (document.documentElement.scrollHeight - innerHeight)) / end,
           behavior: "instant",
         });
       }
@@ -248,8 +256,13 @@ export function AfterHours() {
     // Scrolling by hand takes over from the buttons and arrow keys.
     function takeOver() {
       heading.current = null;
+      settleSoon.current();
+    }
+    function onKey(event: KeyboardEvent) {
+      if (["Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"].includes(event.key)) takeOver();
     }
     schedule();
+    window.addEventListener("keydown", onKey);
     window.addEventListener("wheel", takeOver, { passive: true });
     window.addEventListener("touchmove", takeOver, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -257,6 +270,7 @@ export function AfterHours() {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", takeOver);
       window.removeEventListener("touchmove", takeOver);
       window.removeEventListener("scroll", onScroll);
@@ -325,6 +339,7 @@ export function AfterHours() {
       heading.current = index;
       const top = ((document.documentElement.scrollHeight - innerHeight) * index) / end;
       window.scrollTo({ top, behavior: still ? "instant" : "smooth" });
+      settleSoon.current();
     },
     [still],
   );

@@ -119,7 +119,7 @@ async function visit({ path = "/creative", width = 1280, height = 800, still = f
     requests: () => [...requests.values()],
     ready: () => until(`document.querySelector(".studio").dataset.ready === "true"`),
     async key(key, code = key) {
-      for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: { Tab: 9, Escape: 27, ArrowLeft: 37, ArrowRight: 39, Enter: 13 }[key], text: key === "Enter" ? "\r" : undefined });
+      for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: { Home: 36, Tab: 9, Escape: 27, ArrowLeft: 37, ArrowRight: 39, Enter: 13 }[key], text: key === "Enter" ? "\r" : undefined });
     },
     picture: async () => (await send("Page.captureScreenshot", { format: "png" })).data,
     async shot(name, full) {
@@ -145,7 +145,8 @@ const CHAPTERS = `(async () => {
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     scrollTo({ top: ((document.documentElement.scrollHeight - innerHeight) * (i + 1)) / sections.length, behavior: "instant" });
-    for (let t = 0; t < 3000 && (s.inert || +getComputedStyle(s).opacity < 0.95); t += 50) await wait(50);
+    // The fade takes about ten frames, which is slow while scenes share the graphics chip.
+    for (let t = 0; t < 12000 && (s.inert || +getComputedStyle(s).opacity < 0.95); t += 50) await wait(50);
     const box = s.querySelector("h2").getBoundingClientRect();
     const actions = [...s.querySelectorAll("a, button, input")].filter((el) => el.getBoundingClientRect().width);
     found.push({
@@ -392,6 +393,13 @@ const scenarios = {
     check(await rests(5), "keyboard: two quick clicks on Next don't move two chapters");
     for (let i = 0; i < 4; i++) await page.key("ArrowLeft");
     check(await rests(1), "keyboard: four quick presses of the left arrow don't get back to the start");
+    await page.key("ArrowRight");
+    await page.run(`scrollTo({ top: 0, behavior: "instant" })`);
+    check(await rests(2), "keyboard: a move that gets interrupted isn't finished");
+    await page.key("ArrowRight");
+    check(await rests(3), "keyboard: the press after an interrupted move goes to the wrong chapter");
+    await page.key("Home");
+    check(await rests(1), "keyboard: Home doesn't go back to the start");
     for (let i = 1; i <= 7; i++) {
       await page.key("ArrowRight");
       check(await page.until(`document.querySelectorAll(".copy")[${i - 1}].inert === false`), `keyboard: the right arrow doesn't reach chapter ${i + 1}`);

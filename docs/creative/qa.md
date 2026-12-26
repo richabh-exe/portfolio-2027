@@ -28,7 +28,7 @@ Until it merges, `check:creative` reports those two and nothing else.
 
 The slower phone is a 390 px screen with the processor slowed 4 times, 150 ms of delay and
 1.6 Mbps. It is a stand-in, not a real phone, and it moves with how busy or warm the laptop is:
-the first figure is the range over seven runs, the second is from two runs.
+the first figure is the range over repeated runs, the second is from two runs.
 
 ## What happens when something is missing
 
