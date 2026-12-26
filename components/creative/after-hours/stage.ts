@@ -77,6 +77,8 @@ export function createStage(
     pitch = 0,
     turn = 0,
     tilt = 0;
+  // Which side faces out after pressing "Drag me!" with motion off.
+  let quarter = 0;
   let dragging = false,
     tuning = false,
     moved = 0,
@@ -310,7 +312,7 @@ export function createStage(
 
     const ease = paused ? 1 : 1 - Math.exp(-dt * (dragging ? 23 : 8));
     if (!dragging) {
-      yaw = lerp(yaw, Math.round(yaw / tau) * tau, ease * 0.42);
+      yaw = paused ? (quarter * tau) / 4 : lerp(yaw, Math.round(yaw / tau) * tau, ease * 0.42);
       pitch = lerp(pitch, 0, ease * 0.48);
     }
     turn = lerp(turn, yaw + (paused ? 0 : pointerX * 0.11), ease);
@@ -576,7 +578,7 @@ export function createStage(
       events.onTuned(moved > 6 ? stations[nearest].index : null);
     }
     dragging = false;
-    if (paused) turn = yaw = tilt = pitch = 0;
+    if (paused) quarter = turn = yaw = tilt = pitch = 0;
     requestDraw();
   }
   handle.addEventListener(
@@ -705,6 +707,7 @@ export function createStage(
       requestDraw();
     },
     update(next: number, still: boolean) {
+      if (still !== paused || Math.round(next) !== Math.round(progress)) quarter = 0;
       paused = still;
       progress = still ? Math.round(next) : next;
       const id = stops[Math.round(progress)].world ?? null;
@@ -718,6 +721,19 @@ export function createStage(
     glass() {
       display.localToWorld(corner.set(0, 0.218, 1.3)).project(camera);
       return { x: ((corner.x + 1) / 2) * canvas.clientWidth, y: ((1 - corner.y) / 2) * canvas.clientHeight };
+    },
+    /** The button that does what dragging does: one full turn, or a quarter with motion off. */
+    spin() {
+      if (going || depth > 0) return;
+      if (paused) quarter = (quarter + 1) % 4;
+      else yaw += tau;
+      requestDraw();
+    },
+    /** The graphics were lost. Be outside, facing front, when they come back. */
+    reset() {
+      going = hung = painting = dragging = tuning = told = inside = false;
+      depth = loaded = back = quarter = 0;
+      turn = yaw = tilt = pitch = 0;
     },
     greet(when: "wait" | "now") {
       greeting = when === "wait" ? -1 : 0;
