@@ -38,9 +38,9 @@ export function WorkSection() {
                   <h3>{project.name}</h3>
                   <p className="project-summary">{project.summary}</p>
                   <div className="project-links">
-                    {project.featured && (
-                      <Link className="action-pill" href="/writing/kosh-ui">
-                        Read case study ↗
+                    {project.caseStudy && (
+                      <Link className="action-pill" href={project.caseStudy}>
+                        Read case study<span className="sr-only">: {project.name}</span> ↗
                       </Link>
                     )}
                     {project.link && (

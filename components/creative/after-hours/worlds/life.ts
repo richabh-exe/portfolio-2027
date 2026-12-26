@@ -33,7 +33,7 @@ import { ease, type World, type WorldOptions } from "./world";
  * Life OS from the inside: a filing wall with no top. A machine arm files
  * every note it is given, and it can open any drawer but one. That drawer is
  * the project's real rule: the assistant can capture and organise, but only
- * the owner can publish, delete or mark work done.
+ * the owner can publish, confirm a meeting or mark work done.
  */
 const RADIUS = 12;
 const PITCH = 1.54;
@@ -50,7 +50,7 @@ const notes = [
 ];
 const requests = [
   { text: "Mark this task done", ask: "It wants to mark a task done." },
-  { text: "Delete an old entry", ask: "It wants to delete an old entry." },
+  { text: "Confirm this meeting", ask: "It wants to confirm a meeting." },
   { text: "Publish this page", ask: "It wants to publish a page." },
 ];
 

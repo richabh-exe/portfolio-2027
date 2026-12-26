@@ -37,10 +37,10 @@ const projects = [
     stack: "PostgreSQL, MCP",
     points: [
       "Designed and built the system I run my days on: journal, goals, contacts and work in one PostgreSQL database.",
-      "An assistant connects through MCP to capture and organise. Database permissions stop it from publishing, deleting or marking work done, so the limits don’t depend on a prompt.",
+      "An assistant connects through MCP to capture and organise. The database stops it from marking work done or approving its own proposals, and it has no way to publish, so the limits don’t depend on a prompt.",
       "Work the assistant proposes waits for my review.",
     ],
-    links: [],
+    links: [{ label: "Case study", href: pages.lifeOsCaseStudy.path }],
   },
   {
     name: "Poocho",
@@ -49,7 +49,10 @@ const projects = [
       "Built an anonymous Q&A site for creators, where followers ask through one link without giving a name.",
       "A filter catches cruel questions before the host sees them, and answers become shareable story cards.",
     ],
-    links: [{ label: "poocho.vercel.app", href: "https://poocho.vercel.app" }],
+    links: [
+      { label: "Case study", href: pages.poochoCaseStudy.path },
+      { label: "poocho.vercel.app", href: "https://poocho.vercel.app" },
+    ],
   },
   {
     name: "richabh.com",
