@@ -61,10 +61,19 @@ It shares the rolling number with this page. The build once put both pages' font
 stylesheet, so the case study downloaded fonts it never shows. `cssChunking` in `next.config.ts`
 keeps them apart, and the check fails if they merge again.
 
+## The homepage's Lighthouse score
+
+Mobile performance on the live site was 96 to 100 in eight runs of
+[PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Frichabh.com%2F&form_factor=mobile)
+on 2026-12-26, with a median of 100. Accessibility was 97 once and 100 otherwise. Best practices
+and SEO were 100 every time.
+
+Use PageSpeed Insights for this, not Lighthouse on the laptop. The same page scored 61 to 79 there.
+That was an older version (12.8.2 against 13.9.0), and it slows the laptop's processor four times
+over, however slow it already is.
+
 ## Not checked yet
 
 - A real mid-range Android phone: load time, and 30 fps while scrolling.
 - A screen reader.
 - Safari and Firefox.
-- The main site's Lighthouse score on mobile is under 95: 87 in local runs.
-  [#27](https://github.com/richabh-exe/portfolio-2027/pull/27) explains what is left.
