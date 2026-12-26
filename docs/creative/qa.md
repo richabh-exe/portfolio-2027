@@ -18,8 +18,8 @@ It takes one to two minutes, blocks analytics, and needs only an installed Chrom
 | JavaScript before 3D | 180 KB | 163 KB |
 | 3D code | 250 KB | 152 KB |
 | Fonts | 90 KB | 59 KB |
-| Images | 1 MB | 101 KB |
-| Main content on a slower phone, simulated | 2.5 s | 2.0 to 2.1 s in 7 runs |
+| Images | 1 MB | 44 KB |
+| Main content on a slower phone, simulated | 2.5 s | 1.3 to 2.3 s in 7 runs |
 | Scrolling on the laptop | 60 fps | 60 fps |
 
 Measured with PostHog included, using a dummy token. It loads after the page
@@ -27,9 +27,9 @@ Measured with PostHog included, using a dummy token. It loads after the page
 
 The slower phone is a 390 px screen with the processor slowed 4 times, 150 ms of delay and
 1.6 Mbps. It is a stand-in, not a real phone, and it moves with how busy or warm the laptop is.
-The live site adds the trip to the server, so it measures a few tenths of a second slower.
-The main content is the opening poster. The page asks for it with the first files, and the check
-fails if it goes back to waiting for the stylesheet.
+The main content is the opening poster. It has to arrive before the scripts do, because starting
+the page then holds up painting. So it is 40 KB, and the page asks for it with the first files.
+The check fails if it goes back to waiting for the stylesheet.
 
 ## What happens when something is missing
 

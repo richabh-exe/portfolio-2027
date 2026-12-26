@@ -64,7 +64,7 @@ third-party assets are the fonts.
 | Manrope (text) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Geist Mono (labels) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Kalam (the slips inside Poocho, Latin and Devanagari) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, not preloaded | Size-matched system font from `next/font` |
-| Opening poster, 100 KB | Our own render of the computer | Ours | `public/creative/after-hours.webp` | It is the fallback for no WebGL 2 |
+| Opening poster, 40 KB | Our own render of the computer | Ours | `public/creative/after-hours.webp` | It is the fallback for no WebGL 2 |
 | Social card, 123 KB (only apps that preview a link load it) | The opening poster, title and colours, laid out as a 1200 × 630 picture | Ours | `app/(creative)/creative/share-card.jpg` | The link shows as text |
 | Star, 38 KB | Made by the owner (confirmed 2026-12-26) | Owner's own | `public/spark.webp` | None needed, decorative |
 | Paper grain | SVG noise written in the stylesheet | Ours | `after-hours.css` | Flat colour |
@@ -79,7 +79,7 @@ wide, 2026-12-26):
 
 | Kind | Budget | Measured |
 | --- | --- | --- |
-| Images | 1 MB | 101 KB, the opening poster and the lettering |
+| Images | 1 MB | 44 KB, the opening poster and the lettering |
 | Fonts | 90 KB | 59 KB: Anton, Manrope and Geist Mono |
 | 3D models and sound files | None planned | 0 KB, both are made in code |
 
