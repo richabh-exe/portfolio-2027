@@ -36,7 +36,7 @@ const defaultImage: Image = {
   url: shareCard.src,
   width: shareCard.width,
   height: shareCard.height,
-  alt: "Richabh. Rishabh Shukla, motion-first frontend developer. Portfolio 2027.",
+  alt: "The name Richabh in huge type with a smiling orange star standing on the last letter, and the line “Motion, engineered into the interface.”",
 };
 
 type PageSeo = {
