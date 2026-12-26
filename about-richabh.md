@@ -12,9 +12,11 @@ I created Kosh UI, an open-source React component library for dashboards where t
 
 ### [richabh.com](https://richabh.com)
 
-I built my portfolio around the image of metal glowing in a forge. The loader opens into the letters of my name, and the cursor and clicks change the light. The first screen uses a three.js shader written in TSL, with WebGPU, WebGL 2, and plain HTML fallbacks. A web worker turns the lettering into a signed distance field so the edges stay sharp during the zoom. The page also works without the motion.
+I built my portfolio around one small character: an orange star on a warm paper background. It spins while the page loads, then settles beside my name. As you scroll, it hops down to sit on the headings, and if you stop for a while it falls asleep. Every animation has a settled version, and a pause control works across the site.
 
-The [Lab](https://richabh.com/#lab) is where I try smaller ideas: **Weight** changes individual letters as you move the cursor, **Drift** lets you push through a field of particles, and **Fall** makes letters drop and collide.
+[After Hours](https://richabh.com/creative) is a separate 3D version, built with three.js. You tune an old computer from one project to the next, then fall through its screen into a small world made for each one. Without WebGL 2, you get a still picture and the project’s screens instead.
+
+The [Lab](https://richabh.com/#lab) is where I try smaller ideas: **Weight** makes letters heavier the closer you are, **Spring** lets you pull a star and watch it bounce home, and **Ripple** sends a wave through a grid of dots. All three also work from the keyboard.
 
 ### [Life OS](https://richabh.com/writing/life-os)
 
