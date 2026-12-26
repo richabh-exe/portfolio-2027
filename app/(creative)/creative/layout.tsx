@@ -7,7 +7,9 @@ import "./after-hours.css";
 import shareCard from "./share-card.jpg";
 
 const display = Anton({ subsets: ["latin"], weight: "400", variable: "--display" });
-const note = Caveat({ subsets: ["latin"], weight: "600", variable: "--note" });
+// Only the labels that follow the pointer use this. "Drag me!" on the opening
+// frame is a drawing of the same font (drag-me.svg), so it doesn't need it.
+const note = Caveat({ subsets: ["latin"], weight: "600", variable: "--note", display: "block", preload: false });
 const sans = Manrope({ subsets: ["latin"], variable: "--sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--mono" });
 // Only the notes inside Poocho use this, so it waits until one is opened.

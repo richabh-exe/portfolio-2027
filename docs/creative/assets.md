@@ -59,7 +59,8 @@ third-party assets are the fonts.
 | Asset | Source | Licence | Where it lives | Fallback |
 | --- | --- | --- | --- | --- |
 | Anton (display) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
-| Caveat (notes) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
+| Caveat (the labels that follow the pointer) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, fetched when a pointer first reaches the computer | Size-matched system font from `next/font` |
+| “Drag me!” lettering, 6 KB | Caveat SemiBold, outlined | OFL 1.1 | `app/(creative)/creative/drag-me.svg` | The button keeps its name for screen readers |
 | Manrope (text) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Geist Mono (labels) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted at build | Size-matched system font from `next/font` |
 | Kalam (the slips inside Poocho, Latin and Devanagari) | Google Fonts via `next/font` | OFL 1.1 | Self-hosted, not preloaded | Size-matched system font from `next/font` |
@@ -78,13 +79,12 @@ wide, 2026-12-26):
 
 | Kind | Budget | Measured |
 | --- | --- | --- |
-| Images | 1 MB | 98 KB, the opening poster |
-| Fonts | 90 KB | 109 KB, still over budget |
+| Images | 1 MB | 101 KB, the opening poster and the lettering |
+| Fonts | 90 KB | 59 KB: Anton, Manrope and Geist Mono |
 | 3D models and sound files | None planned | 0 KB, both are made in code |
 
-Fonts were 192 KB until `app/global-not-found.tsx` stopped preloading the main site's two fonts on
-every page. The rest is the four fonts the page opens with; Caveat is the largest at 50 KB.
-Tracked in #9.
+`pnpm check:creative` measures these again. JavaScript, load time and frame rate are in
+[qa.md](qa.md).
 
 `public/creative/models/room.glb` (2.2 MB) and `figure.glb` (181 KB) belong to the earlier Re:
 prototype. They are deployed but the live route never loads them.
@@ -107,13 +107,13 @@ The plan before After Hours was chosen. None of the "Proposed" or "Needed" rows 
 | A-06 | Post box | 3D | Procedural (code) | Ours | Contact | Code, no file | 0 KB model, scene JS only | SVG drawing | Proposed |
 | A-07 | Project screens | Image | Supplied | Owner's own | Case files | AVIF + WebP | 80 KB each | Alt text | In hand |
 
-## Budgets (proposed, to measure on the production build)
+## Budgets (measured results are in [qa.md](qa.md))
 
 | What | Budget |
 | --- | --- |
 | Main site after this work | Lighthouse 95+ on all four, unchanged; no three.js in its JavaScript |
 | `/creative` first load, before 3D | 180 KB of JavaScript gzipped, fonts 90 KB |
-| 3D chunk (three, fiber, drei) | Loaded only near the post box beat, 250 KB gzipped |
+| 3D code (three.js and the scene) | Loaded after the page itself, 250 KB gzipped |
 | Images on `/creative` | 1 MB total, lazy below the first screen |
 | LCP on a mid-range Android over 4G | 2.5 s or less |
 | Frame rate while scrolling | 60 fps on the laptop, 30 fps or better on the mid-range phone |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { galleries } from "@/lib/project-galleries";
@@ -37,6 +37,29 @@ function Arrow({ angle = 0 }: { angle?: number }) {
   );
 }
 
+/** False while rendering on the server, so the page it sends has nothing switched off. */
+const never = () => () => {};
+const useHydrated = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
+/**
+ * Without JavaScript nothing can bring the chapters in one at a time, so they
+ * follow the opening frame as an ordinary page. Controls that need a script go.
+ */
+const plain = `
+.track,.tools,.time,footer,.hint,.copy :is(button,.choices,.tuner){display:none}
+.studio{position:relative;inset:auto;overflow:visible;padding-top:100svh;background-attachment:fixed}
+.splash,.machine{position:fixed}
+.copy,.copy.right{position:relative;inset:auto;width:auto;height:auto;opacity:1;align-items:flex-start;text-align:left;padding:clamp(44px,8vh,96px) 8%;background:#241b17;color:#fff5d9}
+.variants span{grid-area:auto;margin-bottom:.8em}
+.variants [aria-hidden]{visibility:visible}
+.fallback{position:relative;left:auto;bottom:auto;transform:none;display:block;text-align:left;padding:clamp(44px,8vh,96px) 8%;background:#241b17;color:#ffd25c;text-decoration:underline}
+`;
+
 function markReturn() {
   try {
     sessionStorage.setItem(RETURN_KEY, "1");
@@ -54,6 +77,7 @@ export function AfterHours() {
   const [project, setProject] = useState<Project>();
   const [settings, setSettings] = useState(defaults);
   const [active, setActive] = useState(0);
+  const hydrated = useHydrated();
   const [time, setTime] = useState("");
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -93,6 +117,7 @@ export function AfterHours() {
     let scene: Stage | undefined;
     const lost = (event: Event) => {
       event.preventDefault();
+      scene?.reset();
       setReady(false);
       setDive("out");
     };
@@ -476,19 +501,19 @@ export function AfterHours() {
             </button>
           </div>
         </header>
-        <div className="splash" aria-hidden={active !== 0}>
+        <div className="splash" aria-hidden={active !== 0} inert={active !== 0 || away}>
           <h1>
             <span>After</span> <span>Hours</span>
           </h1>
           <svg className="rays" viewBox="0 0 70 56" aria-hidden="true">
             <path d="M54 25Q45 9 47 4M38 33Q18 15 14 18M29 48Q8 42 4 46" />
           </svg>
-          <div className="drag" aria-hidden="true">
-            <svg viewBox="0 0 82 43">
+          <button className="drag" aria-label="Drag me! Turn the computer around" onClick={() => sceneRef.current?.spin()}>
+            <svg viewBox="0 0 82 43" aria-hidden="true">
               <path d="M78 8Q35 54 6 14M6 14l2 18M6 14l18 3" />
             </svg>
-            Drag me!
-          </div>
+            <i />
+          </button>
         </div>
         <div className="machine" aria-hidden="true" ref={machine}>
           {stops[active].id === "lab" && <Contours petals={settings.petals} />}
@@ -505,15 +530,23 @@ export function AfterHours() {
           </svg>
         </div>
         <div className="machine" aria-hidden="true">
-          <div className="handle" ref={handle} />
+          <div
+            className="handle"
+            ref={handle}
+            // The labels' font, fetched as the mouse gets near them. Touch never shows them.
+            onPointerEnter={(event) => {
+              if (event.pointerType === "touch") return;
+              void document.fonts.load("600 1em " + getComputedStyle(event.currentTarget).getPropertyValue("--note"));
+            }}
+          />
         </div>
         {stops.slice(1).map(({ id, title, tag, text, href, action, project: item, x, world, wall }, i) => (
           <section
             key={id}
             data-scene={id}
-            aria-hidden={active !== i + 1}
+            aria-hidden={hydrated && active !== i + 1}
             className={`copy ${x < 50 ? "right" : ""}`}
-            inert={active !== i + 1 || away}
+            inert={hydrated && (active !== i + 1 || away)}
             aria-label={title}
           >
             <div className="tag">{tag}</div>
@@ -523,7 +556,7 @@ export function AfterHours() {
                 {(id === "about" ? shifts : steps).map((line, n) => (
                   <span
                     key={line}
-                    aria-hidden={n !== (id === "about" ? Number(settings.night) : settings.step)}
+                    aria-hidden={hydrated ? n !== (id === "about" ? Number(settings.night) : settings.step) : undefined}
                   >
                     {line}
                   </span>
@@ -547,6 +580,13 @@ export function AfterHours() {
                 >
                   View screens <Arrow />
                 </button>
+              )}
+              {item?.caseStudy && (
+                <noscript>
+                  <a className="live" href={item.caseStudy}>
+                    Read the case study
+                  </a>
+                </noscript>
               )}
               {href && (
                 <a className={item ? "live" : "cta"} href={href}>
@@ -649,7 +689,7 @@ export function AfterHours() {
         )}
       </dialog>
       <noscript>
-        <style>{".track,.tools,.time,footer{display:none}"}</style>
+        <style>{plain}</style>
         <Link className="fallback" href="/#work">
           Explore the projects on the main site ↗
         </Link>
