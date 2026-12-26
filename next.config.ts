@@ -22,7 +22,7 @@ function posthogRewrites() {
 const oldUrls = [
   ["/about", "/#about"],
   ["/work", "/#work"],
-  ["/work/life-os", "/#work"],
+  ["/work/life-os", "/writing/life-os"],
   ["/work/richabh-com", "/#work"],
   ["/lab", "/#lab"],
   ["/contact", "/#contact"],

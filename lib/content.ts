@@ -152,7 +152,8 @@ export type Project = {
   /** The illustrated tile, used when there is no screenshot. */
   tile: "kosh" | "life-os" | "richabh" | "poocho";
   link?: { label: string; href: string };
-  featured?: boolean;
+  /** The case study on this site, when there is one. */
+  caseStudy?: string;
 };
 
 export const projects: Project[] = [
@@ -172,7 +173,7 @@ export const projects: Project[] = [
     },
     tile: "kosh",
     link: { label: "koshui.dev", href: "https://koshui.dev" },
-    featured: true,
+    caseStudy: "/writing/kosh-ui",
   },
   {
     slug: "life-os",
@@ -181,8 +182,9 @@ export const projects: Project[] = [
     accent: "green",
     tags: ["AI", "MCP agent", "Dev"],
     summary:
-      "The system I run my days on: journal, goals, contacts and work in one PostgreSQL database. An assistant connects through MCP to capture and organise, but database permissions stop it from publishing, deleting or marking work done. The guardrails live in code, not in a prompt.",
+      "The system I run my days on: journal, goals, contacts and work in one PostgreSQL database. An assistant connects through MCP to capture and organise. It can’t publish, and it can’t mark work done: it proposes, and I confirm. The guardrails live in code, not in a prompt.",
     tile: "life-os",
+    caseStudy: "/writing/life-os",
   },
   {
     slug: "poocho",
@@ -194,6 +196,7 @@ export const projects: Project[] = [
       "An anonymous Q&A site for creators. Followers ask through one link without giving their name, a filter catches cruel questions before the host sees them, and answers become story cards. The look comes from the folded paper chits passed around Indian classrooms.",
     tile: "poocho",
     link: { label: "poocho.vercel.app", href: "https://poocho.vercel.app" },
+    caseStudy: "/writing/poocho",
   },
   {
     slug: "richabh-com",
@@ -310,6 +313,16 @@ export const writing = {
     title: "Making a dashboard update legible",
     summary:
       "A hands-on case study of Kosh UI, an open-source React library: how Flow Number keeps a changing dashboard value readable, with or without motion.",
+  },
+  poochoCaseStudy: {
+    title: "Passing a question without a name",
+    summary:
+      "How Poocho, an anonymous Q&A site for creators, takes a question from a folded paper chit, through a filter, to a shareable story card.",
+  },
+  lifeOsCaseStudy: {
+    title: "An assistant that can’t sign off its own work",
+    summary:
+      "How Life OS, my private system for notes, goals and work, decides what an AI assistant may change, what it may only propose, and where the database refuses.",
   },
   /** Posts published on other sites. */
   elsewhere: [

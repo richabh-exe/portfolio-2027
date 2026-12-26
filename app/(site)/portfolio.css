@@ -808,6 +808,15 @@ html:has(.screen-viewer[open]) {
 .reading-body { max-width: 62ch; margin: 2.5rem auto; font-size: 1.15rem; line-height: 1.65; }
 .reading-body h2, .sent-message h3 { margin: 2rem 0 .5rem; font-size: 1.8rem; font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
 .reading-body p { margin: .5rem 0 1.25rem; }
+.reading-body ol { margin: .5rem 0 1.25rem; padding-left: 1.4rem; list-style: decimal; }
+.reading-body ol li { margin: .45rem 0; padding-left: .25rem; text-wrap: pretty; }
+.reading-body ol li::marker { color: var(--color-ink-muted); }
+.reading-body table { width: 100%; margin: 1rem 0 1.5rem; border-collapse: collapse; text-align: left; font-size: 1.05rem; line-height: 1.4; }
+.reading-body th, .reading-body td { padding: .7rem 1rem .7rem 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+.reading-body tr > :last-child { width: 48%; padding-right: 0; }
+.reading-body thead th { font-weight: 600; border-bottom: 1.5px solid; }
+.reading-body tbody th { font-weight: 400; }
+.reading-body tbody td { color: var(--color-ink-muted); }
 .reading-body code { font-family: var(--font-mono); font-size: .88em; }
 .reading-body pre { margin: 1.25rem 0 1.5rem; padding: 1rem 1.15rem; overflow-x: auto; background: var(--color-paper-deep); border-radius: 12px; font-size: 1rem; line-height: 1.6; }
 .resume h3 { margin: 1.5rem 0 .25rem; font-size: 1.2rem; font-weight: 600; line-height: 1.3; letter-spacing: -.03em; }

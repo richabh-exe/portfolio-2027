@@ -18,7 +18,7 @@ The [Lab](https://www.richabh.com/lab) is where I try smaller ideas: **Weight** 
 
 ### [Life OS](https://www.richabh.com/work/life-os)
 
-Life OS is the system I use daily for my journal, goals, contacts, and work. I designed and built it around one PostgreSQL database, with a private app and a public site that shows only published material. An assistant connects through MCP and can capture notes and organize tasks. Database permissions keep it from publishing, deleting, or marking work done. I wanted those limits enforced in code rather than left to a prompt.
+Life OS is the system I use daily for my journal, goals, contacts, and work. I designed and built it around one PostgreSQL database, with a private app and a public site that shows only published material. An assistant connects through MCP and can capture notes and organize tasks. It can’t publish, and the database refuses to let it mark work done: it proposes, and I confirm. I wanted those limits enforced in code rather than left to a prompt.
 
 ### [Poocho](https://poocho.vercel.app)
 
