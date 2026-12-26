@@ -97,6 +97,11 @@ export function AfterHours() {
   const room = stops[active].world ?? (stops[active].wall ? "wall" : undefined);
   const events = useRef<Omit<StageEvents, "world"> & { onPin: (pin: Pin) => void }>(null);
   const position = useRef(0);
+  // Where a button or arrow key is taking the page, until it gets there. The
+  // next press counts from here, not from the chapter on screen, so it isn't lost.
+  const heading = useRef<number | null>(null);
+  /** Lines the page up with a chapter once scrolling stops. */
+  const settleSoon = useRef(() => {});
 
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -173,6 +178,9 @@ export function AfterHours() {
       anchor = Math.round(position.current);
     function onScroll() {
       schedule();
+      settleSoon.current();
+    }
+    settleSoon.current = () => {
       if (!matchMedia("(pointer: fine)").matches) return;
       clearTimeout(settle);
       // Native mandatory snapping can discard a small wheel notch. Let
@@ -181,16 +189,19 @@ export function AfterHours() {
         const step = (document.documentElement.scrollHeight - innerHeight) / end;
         const current = scrollY / step;
         const distance = current - anchor;
+        // This timer can outlive one move and fire at the start of the next.
+        // Finish that move, or the page would go back and the press be lost.
         anchor =
-          Math.abs(distance) > 0.06 && Math.abs(distance) < 0.5
+          heading.current ??
+          (Math.abs(distance) > 0.06 && Math.abs(distance) < 0.5
             ? anchor + Math.sign(distance)
-            : Math.round(current);
+            : Math.round(current));
         anchor = Math.max(0, Math.min(end, anchor));
         if (Math.abs(current - anchor) * step > 1) {
           window.scrollTo({ top: anchor * step, behavior: still ? "instant" : "smooth" });
         }
       }, 180);
-    }
+    };
     let frame = 0,
       last = performance.now();
     function paint(now: number) {
@@ -207,6 +218,7 @@ export function AfterHours() {
       position.current = p;
       if (moving) frame = requestAnimationFrame(paint);
       const index = Math.round(p);
+      if (!moving && index === heading.current) heading.current = null;
       setActive(index);
       const floor = Math.min(end - 1, Math.floor(p));
       const f = still ? index - floor : p - floor;
@@ -235,18 +247,32 @@ export function AfterHours() {
       if (matchMedia("(pointer: fine)").matches) {
         clearTimeout(settle);
         window.scrollTo({
-          top: (Math.round(position.current) * (document.documentElement.scrollHeight - innerHeight)) / end,
+          top: ((heading.current ?? Math.round(position.current)) * (document.documentElement.scrollHeight - innerHeight)) / end,
           behavior: "instant",
         });
       }
       schedule();
     }
+    // Scrolling by hand takes over from the buttons and arrow keys.
+    function takeOver() {
+      heading.current = null;
+      settleSoon.current();
+    }
+    function onKey(event: KeyboardEvent) {
+      if (["Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"].includes(event.key)) takeOver();
+    }
     schedule();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", takeOver, { passive: true });
+    window.addEventListener("touchmove", takeOver, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", takeOver);
+      window.removeEventListener("touchmove", takeOver);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
@@ -308,6 +334,17 @@ export function AfterHours() {
     sceneRef.current?.leave();
   }, []);
 
+  const travel = useCallback(
+    (index: number) => {
+      heading.current = index;
+      const top = ((document.documentElement.scrollHeight - innerHeight) * index) / end;
+      window.scrollTo({ top, behavior: still ? "instant" : "smooth" });
+      settleSoon.current();
+    },
+    [still],
+  );
+  const from = useCallback(() => heading.current ?? Math.round(position.current), []);
+
   useEffect(() => {
     function navigate(event: KeyboardEvent) {
       if (
@@ -326,15 +363,11 @@ export function AfterHours() {
       if (event.target instanceof HTMLInputElement) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      const target = Math.max(0, Math.min(end, active + (event.key === "ArrowRight" ? 1 : -1)));
-      window.scrollTo({
-        top: ((document.documentElement.scrollHeight - innerHeight) * target) / end,
-        behavior: still ? "instant" : "smooth",
-      });
+      travel(Math.max(0, Math.min(end, from() + (event.key === "ArrowRight" ? 1 : -1))));
     }
     window.addEventListener("keydown", navigate);
     return () => window.removeEventListener("keydown", navigate);
-  }, [active, still, away, climbOut]);
+  }, [from, travel, away, climbOut]);
 
   useEffect(() => {
     sceneRef.current?.lights(lit);
@@ -412,8 +445,11 @@ export function AfterHours() {
 
   function visit(index: number) {
     menu.current?.close();
-    const top = ((document.documentElement.scrollHeight - innerHeight) * index) / end;
-    window.scrollTo({ top, behavior: still ? "instant" : "smooth" });
+    travel(index);
+  }
+  /** Next and previous go round: after the last chapter comes the opening frame. */
+  function step(by: 1 | -1) {
+    travel((from() + by + stops.length) % stops.length);
   }
   function toggleAudio() {
     sound.current ??= createSound();
@@ -622,7 +658,7 @@ export function AfterHours() {
             {site.legalName}
             <span>Creative Developer</span>
           </div>
-          <button className="explore" onClick={() => visit(active === end ? 0 : active + 1)}>
+          <button className="explore" onClick={() => step(1)}>
             <Arrow angle={active === end ? -90 : 90} />
             {active === end ? "Back to top" : active === 0 ? "Scroll to explore" : "Keep scrolling"}
           </button>
@@ -632,10 +668,10 @@ export function AfterHours() {
               <b />0{stops.length}
               <span className="sr">{stops[active].title}</span>
             </span>
-            <button aria-label="Previous chapter" onClick={() => visit(active === 0 ? end : active - 1)}>
+            <button aria-label="Previous chapter" onClick={() => step(-1)}>
               <Arrow angle={180} />
             </button>
-            <button aria-label="Next chapter" onClick={() => visit(active === end ? 0 : active + 1)}>
+            <button aria-label="Next chapter" onClick={() => step(1)}>
               <Arrow />
             </button>
           </nav>
