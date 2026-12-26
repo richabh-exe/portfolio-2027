@@ -14,7 +14,25 @@ function posthogRewrites() {
   ];
 }
 
+/**
+ * URLs from the portfolio that was on this domain until 2026-12-22. Each one
+ * goes to the part of this site that replaced it. Anything without a real
+ * replacement should stay a 404, not land on the homepage.
+ */
+const oldUrls = [
+  ["/about", "/#about"],
+  ["/work", "/#work"],
+  ["/work/life-os", "/#work"],
+  ["/work/richabh-com", "/#work"],
+  ["/lab", "/#lab"],
+  ["/contact", "/#contact"],
+  ["/links", "/#elsewhere"],
+];
+
 const nextConfig: NextConfig = {
+  redirects() {
+    return oldUrls.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async rewrites() {
     return [
       { source: "/api/contact", destination: "https://life-os-app-teal.vercel.app/api/enquiry" },

@@ -59,7 +59,7 @@ export const nav: NavItem[] = [
   { label: "Lab", href: "/#lab", kind: "section" },
   { label: "Services", href: "/#what-i-do", kind: "section" },
   { label: "About", href: "/#about", kind: "section" },
-  { label: "Writing", href: "/writing/kosh-ui", kind: "page" },
+  { label: "Writing", href: "/writing", kind: "page" },
   { label: "Contact", href: "/#contact", kind: "section" },
 ];
 
@@ -300,6 +300,29 @@ export const about = {
   },
 };
 
+/* ── Writing ────────────────────────────────────────────────── */
+
+export const writing = {
+  title: "Writing",
+  intro: "Case studies and short notes on motion, and on interfaces that still work without it.",
+  /** Dates for pages on this site live in lib/seo.ts, next to their URLs. */
+  koshCaseStudy: {
+    title: "Making a dashboard update legible",
+    summary:
+      "A hands-on case study of Kosh UI, an open-source React library: how Flow Number keeps a changing dashboard value readable, with or without motion.",
+  },
+  /** Posts published on other sites. */
+  elsewhere: [
+    {
+      title: "How I built a motion-first portfolio that still works with motion off",
+      summary: "Why this homepage got a pause button, and three checks I’d run on any animated homepage.",
+      site: "DEV.to",
+      href: "https://dev.to/richabh/how-i-built-a-motion-first-portfolio-that-still-works-with-motion-off-5c81",
+      published: "2026-12-09",
+    },
+  ],
+};
+
 /* ── Skills marquee ─────────────────────────────────────────── */
 
 export const skills = [
@@ -331,14 +354,21 @@ export const contact = {
 
 /* ── Footer ─────────────────────────────────────────────────── */
 
-export const socials: { label: string; handle: string; href: string | null }[] = [
+/** Shown in the footer, and listed as the author's profiles in the structured data (lib/seo.ts). */
+export const socials: { label: string; handle: string; href: string }[] = [
   { label: "X", handle: "@_richabh", href: "https://x.com/_richabh" },
   { label: "GitHub", handle: "richabh-exe", href: "https://github.com/richabh-exe" },
   { label: "LinkedIn", handle: "richabh-exe", href: "https://www.linkedin.com/in/richabh-exe/" },
   { label: "Peerlist", handle: "richabh", href: "https://peerlist.io/richabh" },
   { label: "CodePen", handle: "richabh", href: "https://codepen.io/richabh" },
-  // TODO(richabh): add your YouTube handle; hidden until then.
-  { label: "YouTube", handle: "", href: null },
+  { label: "YouTube", handle: "@richabhdev", href: "https://www.youtube.com/@richabhdev" },
+  { label: "Instagram", handle: "richabh.dev", href: "https://www.instagram.com/richabh.dev/" },
+  { label: "DEV.to", handle: "richabh", href: "https://dev.to/richabh" },
+  { label: "Medium", handle: "@richabh", href: "https://medium.com/@richabh" },
+  { label: "Hashnode", handle: "@richabh", href: "https://hashnode.com/@richabh" },
+  { label: "Stack Overflow", handle: "richabh", href: "https://stackoverflow.com/users/33191559/richabh" },
+  { label: "LeetCode", handle: "richabh", href: "https://leetcode.com/u/richabh/" },
+  { label: "Instagram", handle: "richabh.exe (personal)", href: "https://www.instagram.com/richabh.exe/" },
 ];
 
 export const footer = {
