@@ -58,7 +58,9 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
   top row now holds the "Creative POV" link to /creative, a separate world with its own
   rules in docs/creative/; nothing in this file applies there.
 - Performance: animate transform, opacity, filter, clip-path only. Write per-frame values to
-  `element.style`, never React state. `will-change` only where a loop runs.
+  `element.style`, never React state. `will-change` only where a loop runs. A custom property
+  that changes often goes on the element that reads it, never on `<html>`: custom properties
+  inherit, so there each change restyles the whole page.
 - Motion components use `m.*` inside `LazyMotion` (strict).
 
 ## UI details

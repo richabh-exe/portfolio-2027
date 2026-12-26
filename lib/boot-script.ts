@@ -27,6 +27,10 @@
  *      globals.css fades the screen on its own after 6.5s even if this
  *      script dies.
  *    - The page underneath renders normally; nothing waits for the loader.
+ *    - The counter and the star's position are custom properties on the two
+ *      elements that read them, never on <html>. Custom properties inherit,
+ *      so writing one on <html> restyles the whole page, and the counter
+ *      changes about a hundred times while the page is trying to start.
  */
 export const MOTION_STORAGE_KEY = "motion";
 
@@ -58,8 +62,8 @@ if(paused||back||location.pathname!=="/"||location.hash||!window.matchMedia||!ma
 var MIN=${INTRO.minMs},MAX=${INTRO.maxMs},HOLD=${INTRO.holdMs},SPIN=${INTRO.spinMs},CEIL=${INTRO.ceiling};
 d.setAttribute("data-intro","loading");
 if(window.performance&&performance.mark)performance.mark("hero-intro");
-var t0=performance.now(),ready=false,revealed=false,done=false,shown=1,at100=0,star=null,vpKey="";
-var set=function(k,v){d.style.setProperty(k,v)};
+var t0=performance.now(),ready=false,revealed=false,done=false,shown=1,at100=0,star=null,num=null,vpKey="";
+var count=function(n){if(!num)num=document.querySelector(".intro-count");if(num)num.style.setProperty("--intro-count",n)};
 var input=["pointerdown","keydown","wheel","touchstart"];
 var skip=function(){reveal()};
 var measure=function(){
@@ -68,14 +72,18 @@ var word=document.getElementById("hero-name");star=document.querySelector("[data
 if(!word||!star){star=null;return}
 var r=star.offsetParent.getBoundingClientRect();
 var size=Math.min(Math.max(Math.min(d.clientWidth,innerHeight)*0.17,${INTRO.starMin}),${INTRO.starMax});
-set("--intro-dx",Math.round(d.clientWidth/2-(r.left+star.offsetLeft+star.offsetWidth/2))+"px");
-set("--intro-dy",Math.round(innerHeight/2-(r.top+star.offsetTop+star.offsetHeight/2))+"px");
-set("--intro-scale",(size/star.offsetWidth).toFixed(3));
+var dx=Math.round(d.clientWidth/2-(r.left+star.offsetLeft+star.offsetWidth/2))+"px";
+var dy=Math.round(innerHeight/2-(r.top+star.offsetTop+star.offsetHeight/2))+"px";
+var scale=(size/star.offsetWidth).toFixed(3);
+star.style.setProperty("--intro-dx",dx);
+star.style.setProperty("--intro-dy",dy);
+star.style.setProperty("--intro-scale",scale);
 };
 var clear=function(){
 if(done)return;done=true;
 d.removeAttribute("data-intro");
-["--intro-dx","--intro-dy","--intro-scale","--intro-count"].forEach(function(p){d.style.removeProperty(p)});
+if(star)["--intro-dx","--intro-dy","--intro-scale"].forEach(function(p){star.style.removeProperty(p)});
+if(num)num.style.removeProperty("--intro-count");
 input.forEach(function(e){removeEventListener(e,skip,true)});
 removeEventListener("resize",measure);
 };
@@ -87,7 +95,7 @@ Promise.all(list.map(function(a){return a.finished})).then(clear,clear);
 var reveal=function(){
 if(revealed||done)return;revealed=true;
 try{
-shown=100;set("--intro-count","100");
+shown=100;count("100");
 if(!star)measure();
 var svg=star&&star.querySelector("svg");
 var spin=svg&&svg.getAnimations?svg.getAnimations().filter(function(a){return a.animationName==="star-spin"})[0]:null;
@@ -109,7 +117,7 @@ var el=now-t0,f=Math.min(el/MIN,1),target;
 if(ready)target=f>=1?100:100*easeOut(f);
 else target=Math.min(92*easeOut(f)+(f>=1?(CEIL-92)*(1-Math.exp((MIN-el)/900)):0),CEIL);
 shown=Math.max(shown,Math.min(100,Math.floor(target)));
-set("--intro-count",String(shown));
+count(String(shown));
 if(shown>=100){if(!at100)at100=now;if(now-at100>=HOLD)return reveal()}
 requestAnimationFrame(frame);
 }catch(e){reveal()}
