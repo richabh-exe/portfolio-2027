@@ -1,0 +1,89 @@
+/* The 404 page's own styles, copied from the main site's tokens and classes:
+   .label, text-section, .action-pill and <Container>. Update them together. */
+
+.page {
+  --paper: #f4efe6;
+  --ink: #111111;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: color-mix(in oklab, var(--ink) 38%, var(--paper)) #ebe4d6;
+}
+.page ::selection {
+  background: #e2fc91;
+  color: var(--ink);
+}
+
+.body {
+  margin: 0;
+  font-feature-settings: "ss01" 0, "cv11" 1;
+}
+
+.wrap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 4rem 1.25rem;
+}
+@media (min-width: 48rem) {
+  .wrap {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .wrap {
+    padding-inline: 3rem;
+  }
+}
+
+.code {
+  margin: 0;
+  color: #5c564c;
+  font-family: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.home {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.7rem 1.15rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3rem;
+  font-weight: 550;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.home:hover {
+  background: #39352f;
+}
+.home:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

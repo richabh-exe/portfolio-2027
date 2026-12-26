@@ -78,12 +78,12 @@ wide, 2026-12-26):
 | Kind | Budget | Measured |
 | --- | --- | --- |
 | Images | 1 MB | 98 KB, the opening poster |
-| Fonts | 90 KB | 192 KB, over budget |
+| Fonts | 90 KB | 109 KB, still over budget |
 | 3D models and sound files | None planned | 0 KB, both are made in code |
 
-The four fonts the page opens with are 109 KB. The other 83 KB is Inter Tight and JetBrains Mono,
-the main site's fonts, which `/creative` preloads and never uses. They come from
-`app/global-not-found.tsx`. Tracked in #9.
+Fonts were 192 KB until `app/global-not-found.tsx` stopped preloading the main site's two fonts on
+every page. The rest is the four fonts the page opens with; Caveat is the largest at 50 KB.
+Tracked in #9.
 
 `public/creative/models/room.glb` (2.2 MB) and `figure.glb` (181 KB) belong to the earlier Re:
 prototype. They are deployed but the live route never loads them.
