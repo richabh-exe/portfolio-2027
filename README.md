@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Run `pnpm lint` and `pnpm build` before publishing. Once it's live, `pnpm check:seo https://richabh.com` checks the metadata, redirects and sitemap.
+Open [localhost:3000](http://localhost:3000). Run `pnpm lint` and `pnpm build` before publishing. Once it's live, `pnpm check:seo https://richabh.com` checks the metadata, redirects and sitemap, and `pnpm check:creative https://richabh.com` checks `/creative`'s download budgets and fallbacks in your installed Chrome.
 
 ## Explore the portfolio
 

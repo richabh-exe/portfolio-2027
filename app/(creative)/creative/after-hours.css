@@ -288,10 +288,22 @@ h1 span + span {
   position: absolute;
   left: calc(50% + var(--size) * 0.412);
   top: calc(49% + var(--size) * 0.16);
-  font:
-    600 clamp(23px, 2vw, 40px) / 1 var(--note),
-    cursive;
+  font-size: clamp(23px, 2vw, 40px);
   transform: rotate(-9deg);
+  pointer-events: auto;
+}
+/* A bigger target than the lettering. */
+.drag::after {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
+}
+/* The lettering: Caveat SemiBold, outlined. */
+.drag i {
+  width: 3.34em;
+  height: 1em;
+  background: currentColor;
+  mask: url("./drag-me.svg") left / 100% 100% no-repeat;
 }
 .drag svg {
   position: absolute;

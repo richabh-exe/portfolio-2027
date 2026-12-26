@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
     // The app has two root layouts ((site) and (creative)), so URLs that
     // match no route get app/global-not-found.tsx.
     globalNotFound: true,
+    // By default the build merges /creative's font list into a stylesheet that
+    // the Kosh UI case study loads too, so that page downloaded 59 KB of fonts
+    // it never shows. A low request cost keeps small stylesheets apart.
+    cssChunking: { type: "graph", requestCost: 2000 },
   },
   partialPrefetching: true,
   turbopack: {
