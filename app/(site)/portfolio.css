@@ -542,6 +542,10 @@ html:has(.screen-viewer[open]) {
   }
 }
 @media (max-width: 650px) {
+  /* The last name is the longest; equal shares leave it touching its edges. */
+  .project-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+  }
   .project-file > label {
     justify-content: center;
     gap: 0;
