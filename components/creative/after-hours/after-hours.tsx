@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { galleries } from "@/lib/project-galleries";
@@ -67,6 +68,9 @@ function markReturn() {
 }
 
 export function AfterHours() {
+  // The poster is the first thing to see, but only the stylesheet names it.
+  // Ask for it with the first files instead of after the CSS.
+  preload("/creative/after-hours.webp", { as: "image", fetchPriority: "high" });
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<HTMLDivElement>(null);
