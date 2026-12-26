@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="defer-render pt-10 pb-12 md:pt-14 [contain-intrinsic-size:auto_360px]">
       <Container>
         <div className="grid gap-y-10 border-t-[1.5px] border-ink pt-6 md:grid-cols-12 md:gap-x-8">
-          <p className="text-[1.75rem] leading-none font-semibold tracking-[-0.045em] md:col-span-3">
+          <p className="font-display text-[1.75rem] leading-none font-semibold tracking-[-0.03em] md:col-span-3">
             {site.name}
             <span className="text-red">.</span>
           </p>

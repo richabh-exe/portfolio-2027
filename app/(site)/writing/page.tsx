@@ -28,7 +28,7 @@ export default function Writing() {
             <p className="label text-ink-muted">
               Case study · <DateText date={pages.koshCaseStudy.published} />
             </p>
-            <h2 className="mt-3 max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.04em] text-balance">
+            <h2 className="mt-3 max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
               <Link className="underline-offset-[0.14em] hover:underline" href={pages.koshCaseStudy.path}>
                 {title}
               </Link>
@@ -40,7 +40,7 @@ export default function Writing() {
               <p className="label text-ink-muted">
                 {post.site} · <DateText date={post.published} />
               </p>
-              <h2 className="mt-3 max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.04em] text-balance">
+              <h2 className="mt-3 max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
                 <a className="underline-offset-[0.14em] hover:underline" href={post.href}>
                   {post.title} <span aria-hidden="true">↗</span>
                 </a>

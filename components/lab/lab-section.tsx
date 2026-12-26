@@ -20,7 +20,7 @@ export function LabSection() {
             >
               <ExperimentStage slug={experiment.slug} />
               <div className="mt-5 flex items-baseline justify-between gap-4">
-                <h3 className="text-[1.75rem] leading-none font-semibold tracking-[-0.04em]">
+                <h3 className="text-[1.75rem] leading-none font-semibold tracking-[-0.03em]">
                   {experiment.name}
                 </h3>
                 <span className="label text-ink-muted">L{String(index + 1).padStart(2, "0")}</span>

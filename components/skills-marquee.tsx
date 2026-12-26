@@ -46,7 +46,7 @@ export function SkillsMarquee() {
       <div
         ref={ref}
         aria-hidden="true"
-        className="marquee overflow-hidden border-y-[1.5px] border-ink py-5 text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] md:py-7"
+        className="marquee overflow-hidden border-y-[1.5px] border-ink py-5 font-display text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.03em] md:py-7"
         style={{ "--marquee-duration": "60s" } as React.CSSProperties}
       >
         <div className="marquee-track">

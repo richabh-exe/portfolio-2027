@@ -66,7 +66,7 @@ export function Hero() {
       <div aria-hidden="true" className="intro-overlay fixed inset-0 z-[45] bg-paper">
         <Container className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 pb-6 md:pb-10">
           <p className="label pb-[0.4em]">{hero.loadingLabel}</p>
-          <p className="intro-count text-[clamp(4.5rem,15vw,12rem)] leading-[0.8] font-semibold tracking-[-0.06em] tabular-nums" />
+          <p className="intro-count font-display text-[clamp(4.5rem,15vw,12rem)] leading-[0.8] font-semibold tracking-[-0.03em] tabular-nums" />
         </Container>
       </div>
     </section>

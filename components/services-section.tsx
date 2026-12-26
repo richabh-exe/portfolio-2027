@@ -10,7 +10,7 @@ export function ServicesSection() {
       <div className="grid gap-x-8 gap-y-10 md:grid-cols-12">
         {columns.map((column, index) => (
           <div key={column.label} className="border-t border-line pt-5 md:col-span-4">
-            <h3 className="flex items-baseline justify-between text-[1.75rem] leading-none font-semibold tracking-[-0.04em]">
+            <h3 className="flex items-baseline justify-between text-[1.75rem] leading-none font-semibold tracking-[-0.03em]">
               {column.label}
               <span className="label text-ink-muted">({String.fromCharCode(97 + index)})</span>
             </h3>
@@ -28,7 +28,7 @@ export function ServicesSection() {
         </div>
       </div>
 
-      <p className="mt-16 max-w-[60rem] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.12] font-semibold tracking-[-0.04em] text-balance md:mt-24">
+      <p className="mt-16 max-w-[60rem] font-display text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance md:mt-24">
         From <Highlight {...audience.from} /> to <Highlight {...audience.to} />, {audience.rest}
       </p>
     </Section>

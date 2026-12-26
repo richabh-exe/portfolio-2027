@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Mono, Hanken_Grotesk } from "next/font/google";
 import { HashJump } from "@/components/hash-jump";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
@@ -10,15 +10,26 @@ import { bootScript } from "@/lib/boot-script";
 import "./globals.css";
 import "./portfolio.css";
 
-const interTight = Inter_Tight({
+/* Bricolage Grotesque for headings, Hanken Grotesk for text, DM Mono for
+   labels. "opsz" gives large headings their tighter drawing; DM Mono ships
+   one weight, so nothing set in it should ask for bold. */
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter-tight",
+  axes: ["opsz"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-hanken",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-dm-mono",
   display: "swap",
 });
 
@@ -53,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${bricolage.variable} ${hanken.variable} ${dmMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
