@@ -9,7 +9,7 @@ pnpm check:creative
 pnpm check:creative https://richabh.com
 ```
 
-It takes under a minute, blocks analytics, and needs only an installed Chrome.
+It takes one to two minutes, blocks analytics, and needs only an installed Chrome.
 
 ## Budgets
 
@@ -19,7 +19,7 @@ It takes under a minute, blocks analytics, and needs only an installed Chrome.
 | 3D code | 250 KB | 152 KB | 152 KB |
 | Fonts | 90 KB | 59 KB | 59 KB |
 | Images | 1 MB | 101 KB | 98 KB |
-| Main content on a slower phone, simulated | 2.5 s | **2.9 s, over** | 2.1 s |
+| Main content on a slower phone, simulated | 2.5 s | **2.5 to 3.5 s, over** | 2.1 s |
 | Scrolling on the laptop | 60 fps | 60 fps | 60 fps |
 
 PostHog is 130 KB of the JavaScript. #27 loads it after the page, which brings both numbers under.
@@ -27,7 +27,8 @@ Both columns were measured with PostHog included, using a dummy token.
 Until it merges, `check:creative` reports those two and nothing else.
 
 The slower phone is a 390 px screen with the processor slowed 4 times, 150 ms of delay and
-1.6 Mbps. It is a stand-in, not a real phone.
+1.6 Mbps. It is a stand-in, not a real phone, and it moves with how busy or warm the laptop is:
+the first figure is the range over seven runs, the second is from two runs.
 
 ## What happens when something is missing
 
@@ -46,7 +47,7 @@ have something to use.
 ## Without a mouse
 
 - **Keyboard:** every control has a name and a visible focus ring. The arrow keys change chapter,
-  Enter goes into a project and Escape comes out.
+  Enter goes into a project and Escape comes out. Quick presses add up, on the keys and on Next.
 - **Turning the computer:** drag it, or press “Drag me!”. With motion off, each press shows the
   next side.
 - **Drawing on the glass:** “Draw one for me” does it without a pointer.

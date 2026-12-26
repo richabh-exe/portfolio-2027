@@ -379,9 +379,22 @@ const scenarios = {
     report.keyboard = names;
     check(names.some((name) => /turn/i.test(name)), "keyboard: the computer can be dragged round, but not with a key");
     await page.run(`document.activeElement.blur()`);
+    const at = (chapter) => `[...document.querySelectorAll(".copy")].findIndex((s) => !s.inert) === ${chapter - 2}`;
+    const rests = async (chapter) => {
+      await page.until(at(chapter));
+      await sleep(900);
+      return page.run(at(chapter));
+    };
+    await page.key("ArrowRight");
+    await page.key("ArrowRight");
+    check(await rests(3), "keyboard: two quick presses of the right arrow don't move two chapters");
+    await page.run(`document.querySelector("[aria-label='Next chapter']").click(); document.querySelector("[aria-label='Next chapter']").click()`);
+    check(await rests(5), "keyboard: two quick clicks on Next don't move two chapters");
+    for (let i = 0; i < 4; i++) await page.key("ArrowLeft");
+    check(await rests(1), "keyboard: four quick presses of the left arrow don't get back to the start");
     for (let i = 1; i <= 7; i++) {
       await page.key("ArrowRight");
-      check(await page.until(`document.querySelectorAll(".copy")[${i - 1}].inert === false`, 4000), `keyboard: the right arrow doesn't reach chapter ${i + 1}`);
+      check(await page.until(`document.querySelectorAll(".copy")[${i - 1}].inert === false`), `keyboard: the right arrow doesn't reach chapter ${i + 1}`);
     }
     await page.run(`document.querySelector("[data-scene=contact] [data-dive-in]").focus()`);
     await page.key("Enter");
@@ -429,7 +442,7 @@ const timed = {
 const only = args.find((a) => a.startsWith("--only="))?.slice(7);
 const pick = (set) => Object.entries(set).filter(([name]) => !only || name.includes(only));
 /** One stuck scenario shouldn't hold up the rest. */
-const LIMIT = 30000;
+const LIMIT = 60000;
 async function attempt([name, scenario]) {
   const from = Date.now();
   let timer;
