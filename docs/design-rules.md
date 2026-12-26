@@ -17,14 +17,14 @@ language: paper and ink, sticker details, per-project accents. Dials: variance 7
 
 | Skill rule | Why it does not apply here |
 |---|---|
-| Avoid Inter as default (taste) | The brief names Inter Tight + JetBrains Mono. |
+| Typefaces | Bricolage Grotesque for headings and the wordmark, Hanken Grotesk for text, DM Mono for labels. Chosen by the owner on 2026-12-26 from a comparison on the real pages, replacing the brief's Inter Tight + JetBrains Mono. `/creative` keeps its own fonts. |
 | Warm-paper palette banned (taste) | That ban targets premium-consumer briefs; the brief asks for warm off-white paper. |
 | One accent per page (taste) | The brief defines a per-project accent system. |
 | No section-number eyebrows, max 1 eyebrow per 3 sections (taste) | Use a quiet section label above or alongside each heading. |
 | No locale/time strips (taste) | The brief asks for the live IST clock and the coordinates line. |
 | One marquee per page (taste) | The hero uses one static wordmark and an interactive star. The skills marquee remains. |
 | Dark mode by default (taste) | The brief asks for a light paper theme only. |
-| Headline tracking -0.01 to -0.02em (better-typography, heuristic) | The brief asks for tight tracking on large headings. |
+| Headline tracking -0.01 to -0.02em (better-typography, heuristic) | The brief asks for tight tracking on large headings. In Bricolage that is -0.03em (-0.028em on the wordmark); tighter than that and its notched joints touch. |
 | Shadows instead of borders (better-ui) | The sticker look is ink borders + hard offset shadows. |
 | Spring bounce always 0 (better-motion) | The brief asks for playful springs; follow Emil's range instead: bounce 0.1-0.25. |
 

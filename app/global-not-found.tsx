@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Mono, Hanken_Grotesk } from "next/font/google";
 import styles from "./global-not-found.module.css";
 
 /**
@@ -15,16 +15,25 @@ import styles from "./global-not-found.module.css";
  *   the main site's CSS, and every page would download them twice.
  */
 
-const interTight = Inter_Tight({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter-tight",
+  axes: ["opsz"],
+  variable: "--font-bricolage",
   display: "swap",
   preload: false,
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-hanken",
+  display: "swap",
+  preload: false,
+});
+
+const dmMono = DM_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-dm-mono",
   display: "swap",
   preload: false,
 });
@@ -36,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${interTight.variable} ${jetbrainsMono.variable} ${styles.page}`}>
+    <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${dmMono.variable} ${styles.page}`}>
       <body className={styles.body}>
         <main id="main" className={styles.wrap}>
           <p className={styles.code}>404</p>

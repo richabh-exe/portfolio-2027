@@ -149,7 +149,7 @@ function MenuRow({
 }) {
   const number = String(index + 1).padStart(2, "0");
   const row =
-    "flex items-center gap-4 rounded-xl px-3 py-2.5 text-[1.875rem] font-semibold leading-none tracking-[-0.045em]";
+    "flex items-center gap-4 rounded-xl px-3 py-2.5 font-display text-[1.875rem] font-semibold leading-none tracking-[-0.03em]";
 
   if (item.kind === "soon") {
     return (

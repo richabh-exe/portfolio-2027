@@ -14,7 +14,7 @@ export function ContactSection() {
         <div className="flex flex-col items-start gap-6 md:col-span-9 md:col-start-4 lg:col-span-5 lg:col-start-1">
           <a
             href={`mailto:${site.email}`}
-            className="group inline-flex items-baseline gap-[0.12em] rounded-lg text-[clamp(3.25rem,8.5vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] whitespace-nowrap"
+            className="group inline-flex items-baseline gap-[0.12em] rounded-lg font-display text-[clamp(3.25rem,8.5vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.03em] whitespace-nowrap"
           >
             <span className="underline decoration-[0.06em] underline-offset-[0.12em] transition-[text-decoration-color] duration-200 group-hover:decoration-transparent">
               Say hello
